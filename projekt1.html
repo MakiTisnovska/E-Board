@@ -21,6 +21,245 @@
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
 
+    <!-- Specifické styly pouze pro Projekt 01 (3D prohlížeč, matematické vzorce, iterace kroužků, závěr) -->
+    <style>
+        /* 3D plátno pro testovací těleso */
+        .viewer-clean {
+            position: relative;
+            width: 100%;
+            height: 450px;
+            background: #080503;
+            border: 1px solid var(--p01-line);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        body.light-theme .viewer-clean {
+            background: #dce6f1;
+        }
+
+        #canvas-3d {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        #model-status {
+            position: absolute;
+            left: 14px;
+            bottom: 12px;
+            z-index: 2;
+            padding: 6px 10px;
+            border: 1px solid var(--p01-line);
+            border-radius: 4px;
+            color: #d8dce2;
+            background: rgba(8, 5, 3, .82);
+            font: 12px/1.4 'JetBrains Mono', monospace;
+            pointer-events: none;
+        }
+
+        body.light-theme #model-status {
+            color: var(--p01-text);
+            background: rgba(226, 235, 244, 0.9);
+        }
+
+        /* Matematické vzorce se zlomky */
+        .math-box {
+            background: rgba(15, 9, 5, 0.86);
+            border-left: 4px solid var(--p01-orange);
+            padding: 18px 24px;
+            margin: 18px 0;
+            border-radius: 0 6px 6px 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.05rem;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        body.light-theme .math-box {
+            background: #e5edf5;
+        }
+
+        .formula-line {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .formula-var {
+            color: var(--p01-orange);
+        }
+
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            vertical-align: middle;
+            text-align: center;
+            padding: 0 4px;
+            font-size: 1rem;
+        }
+
+        .frac .num {
+            border-bottom: 1px solid var(--p01-text);
+            padding-bottom: 2px;
+        }
+
+        .frac .den {
+            padding-top: 2px;
+        }
+
+        /* Rozbalovací skupiny iterací kroužků */
+        .iteration-group {
+            margin-top: 12px;
+            border: 1px solid var(--p01-line);
+            background: var(--p01-panel);
+        }
+
+        .iteration-group summary {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 15px 18px;
+            cursor: pointer;
+            list-style: none;
+        }
+
+        .iteration-group summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .iteration-group summary::after {
+            content: "＋";
+            margin-left: auto;
+            color: var(--p01-orange);
+            font-size: 1rem;
+        }
+
+        .iteration-group[open] summary::after {
+            content: "−";
+        }
+
+        .iteration-group summary h4 {
+            margin: 0;
+            color: var(--p01-text);
+            font-size: .95rem;
+        }
+
+        .iteration-group summary small {
+            display: block;
+            color: var(--p01-faint);
+            font-size: .78rem;
+            margin-top: 4px;
+        }
+
+        .iteration-table {
+            min-width: 620px;
+            border-top: 1px solid var(--p01-line);
+        }
+
+        .iteration-table th,
+        .iteration-table td {
+            padding: 9px 13px;
+        }
+
+        .row-highlight {
+            background: var(--p01-orange-soft);
+        }
+
+        .row-highlight strong {
+            color: var(--p01-orange);
+        }
+
+        /* Vyhodnocení a doporučené korekce */
+        .conclusion-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .conclusion-columns article {
+            padding: 19px;
+            border: 1px solid var(--p01-line);
+            background: var(--p01-panel);
+        }
+
+        .conclusion-columns h3 {
+            color: var(--p01-orange);
+            font-family: Orbitron, sans-serif;
+            font-size: .85rem;
+            margin: 0 0 10px;
+        }
+
+        .conclusion-columns p {
+            color: var(--p01-muted);
+            font-size: .73rem;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        .recommendation {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+            margin-top: 15px;
+            padding: 22px;
+            border: 1px solid var(--p01-orange);
+            background: linear-gradient(110deg, var(--p01-orange-soft), var(--p01-panel));
+        }
+
+        .recommendation h3 {
+            color: var(--p01-text);
+            font-family: Orbitron, sans-serif;
+            font-size: 1.05rem;
+            margin: 0 0 9px;
+        }
+
+        .recommendation p {
+            color: var(--p01-muted);
+            font-size: .72rem;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        .correction-values {
+            align-self: center;
+        }
+
+        .correction-values>div {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 13px 0;
+            border-bottom: 1px solid var(--p01-line);
+        }
+
+        .correction-values>div:last-child {
+            border-bottom: 0;
+        }
+
+        .correction-values span {
+            color: var(--p01-muted);
+            font-size: .85rem;
+        }
+
+        .correction-values strong {
+            color: var(--p01-orange);
+            font-family: Orbitron, sans-serif;
+            font-size: .78rem;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 650px) {
+
+            .conclusion-columns,
+            .recommendation {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -30,14 +269,17 @@
         <header class="project-header">
             <div class="brand-row">
                 <a class="brand" href="index.html"><span class="brand-mark">//</span> ZPC <span>PORTFOLIO</span></a>
-
+                <button class="menu-trigger-btn" id="menu-trigger" aria-label="Otevřít systémové menu">
+                    <span class="dots-icon">⋮</span>
+                </button>
             </div>
 
             <div class="project-heading">
                 <div class="project-heading-copy">
                     <div class="project-kicker"><span>P01 </span>/ 3D TISK</div>
                     <h1>3D MODELOVÁNÍ<br><em>FDM 3D TISK</em></h1>
-                    <p>Ověření rozměrů vytištěného šestihranného čepu a funkčního uložení testovacích kroužků.</p>
+                    <p>Ověření rozměrové přesnosti vytištěného šestihranného čepu ve třech orientacích tisku, testování
+                        funkčního uložení kroužků a stanovení korekcí pro CAD.</p>
                 </div>
                 <!-- ILUSTRAČNÍ OBRÁZEK 3D TISKU VPRAVO -->
                 <div class="header-illustration">
@@ -49,11 +291,11 @@
             <div class="nav-full-slant-wrapper">
                 <nav class="nav-full-slant" aria-label="Navigace stránek">
                     <a href="index.html"><b>00</b> HLAVNÍ STRÁNKA</a>
-                    <a href="about.html"><b>01</b> O MNĚ</a>
-                    <a href="projekt.html" class="current" aria-current="page"><b>P01</b> 3D TISK</a>
-                    <a href="project02.html"><b>P02</b> WEBOVÁ TVORBA</a>
-                    <a href="project03.html"><b>P03</b> MIKROKONTROLÉR</a>
-                    <a href="projectk04.html"><b>P04</b> LASER A VINYL</a>
+                    <a href="longboard.html"><b>01</b> LONGBOARD</a>
+                    <a href="projekt1.html" class="current" aria-current="page"><b>P01</b> 3D TISK</a>
+                    <a href="projekt2.html"><b>P02</b> WEBOVÁ TVORBA</a>
+                    <a href="projekt3.html"><b>P03</b> MIKROKONTROLÉR</a>
+                    <a href="projekt4.html"><b>P04</b> LASER A VINYL</a>
                 </nav>
             </div>
         </header>
@@ -111,7 +353,7 @@
             </div>
         </section>
 
-        <!-- 3D MODELOVÉ TĚLESO (AUTOMATICKÉ ZOBRAZENÍ) -->
+        <!-- 3D MODELOVÉ TĚLESO -->
         <section class="content-section" id="model">
             <div class="section-title-row">
                 <div>
@@ -182,14 +424,14 @@
                 <div class="math-box">
                     <div class="formula-line">
                         <span>Úbytek průměru: </span>
-                        <strong style="color: var(--accent, #ff6e00);">U<sub>D</sub></strong> =
+                        <strong class="formula-var">U<sub>D</sub></strong> =
                         <div class="frac"><span class="num">D − D<sub>m</sub></span><span class="den">D</span></div>
                         · 100 &nbsp;[%]
                     </div>
 
                     <div class="formula-line">
                         <span>Úbytek materiálu: </span>
-                        <strong style="color: var(--accent, #ff6e00);">U<sub>M</sub></strong> =
+                        <strong class="formula-var">U<sub>M</sub></strong> =
                         (1 − <div class="frac"><span class="num">D<sub>m</sub><sup>2</sup></span><span
                                 class="den">D<sup>2</sup></span></div>)
                         · 100 &nbsp;[%]
@@ -197,7 +439,7 @@
 
                     <div class="formula-line">
                         <span>Průměr opsané kružnice: </span>
-                        <strong style="color: var(--accent, #ff6e00);">D<sub>op</sub></strong> =
+                        <strong class="formula-var">D<sub>op</sub></strong> =
                         <div class="frac"><span class="num">s</span><span class="den">cos 30°</span></div>
                         =
                         <div class="frac"><span class="num">2</span><span class="den">√3</span></div>
@@ -289,15 +531,15 @@
                     <div class="section-label"><span>04</span> / OVĚŘENÍ ULOŽENÍ</div>
                     <h2>Iterační tisk kroužků</h2>
                 </div>
-
             </div>
             <p class="section-lead">U každé orientace bylo vytištěno osm kroužků s různým rozměrem v CAD modelu. Po
                 vytištění se změřil skutečný vnitřní rozměr a zaznamenala se funkce uložení.</p>
 
-
             <details class="iteration-group" open>
-                <summary><span><b>Svislý prut</b><small>8 zkušebních
-                            kroužků</small></span></summary>
+                <summary><span>
+                        <h4>Svislý prut</h4><small>8 zkušebních
+                            kroužků</small>
+                    </span></summary>
                 <div class="table-scroll">
                     <table class="iteration-table">
                         <thead>
@@ -331,19 +573,19 @@
                                 <td>14,68 mm</td>
                                 <td>Velmi těsné uložení</td>
                             </tr>
-                            <tr style="background: rgba(255,121,0,0.12);">
+                            <tr class="row-highlight">
                                 <td><strong>4</strong></td>
                                 <td>30. 9. 2026</td>
                                 <td><strong>15,00 mm</strong></td>
                                 <td>14,72 mm</td>
-                                <td><strong style="color: var(--accent, #ff6e00);">TĚSNÉ ULOŽENÍ</strong></td>
+                                <td><strong>TĚSNÉ ULOŽENÍ</strong></td>
                             </tr>
-                            <tr style="background: rgba(255,121,0,0.12);">
+                            <tr class="row-highlight">
                                 <td><strong>5</strong></td>
                                 <td>30. 9. 2026</td>
                                 <td><strong>15,05 mm</strong></td>
                                 <td>14,75 mm</td>
-                                <td><strong style="color: var(--accent, #ff6e00);">MÍRNÁ VŮLE</strong></td>
+                                <td><strong>MÍRNÁ VŮLE</strong></td>
                             </tr>
                             <tr>
                                 <td>6</td>
@@ -372,8 +614,10 @@
             </details>
 
             <details class="iteration-group" open>
-                <summary><span><b>Šikmý prut 45°</b><small>8 zkušebních
-                            kroužků</small></span></summary>
+                <summary><span>
+                        <h4>Šikmý prut 45°</h4><small>8 zkušebních
+                            kroužků</small>
+                    </span></summary>
                 <div class="table-scroll">
                     <table class="iteration-table">
                         <thead>
@@ -407,19 +651,19 @@
                                 <td>14,68 mm</td>
                                 <td>Těsné uložení</td>
                             </tr>
-                            <tr style="background: rgba(255,121,0,0.12);">
+                            <tr class="row-highlight">
                                 <td><strong>4</strong></td>
                                 <td>30. 9. 2026</td>
                                 <td><strong>15,00 mm</strong></td>
                                 <td>14,72 mm</td>
-                                <td><strong style="color: var(--accent, #ff6e00);">TĚSNÉ ULOŽENÍ</strong></td>
+                                <td><strong>TĚSNÉ ULOŽENÍ</strong></td>
                             </tr>
-                            <tr style="background: rgba(255,121,0,0.12);">
+                            <tr class="row-highlight">
                                 <td><strong>5</strong></td>
                                 <td>30. 9. 2026</td>
                                 <td><strong>15,05 mm</strong></td>
                                 <td>14,75 mm</td>
-                                <td><strong style="color: var(--accent, #ff6e00);">MÍRNÁ VŮLE</strong></td>
+                                <td><strong>MÍRNÁ VŮLE</strong></td>
                             </tr>
                             <tr>
                                 <td>6</td>
@@ -448,8 +692,10 @@
             </details>
 
             <details class="iteration-group" open>
-                <summary><span><b>Vodorovný prut</b><small>8 zkušebních
-                            kroužků</small></span></summary>
+                <summary><span>
+                        <h4>Vodorovný prut</h4><small>8 zkušebních
+                            kroužků</small>
+                    </span></summary>
                 <div class="table-scroll">
                     <table class="iteration-table">
                         <thead>
@@ -497,26 +743,26 @@
                                 <td>14,75 mm</td>
                                 <td>Velmi těsné</td>
                             </tr>
-                            <tr style="background: rgba(255,121,0,0.12);">
+                            <tr class="row-highlight">
                                 <td><strong>6</strong></td>
                                 <td>30. 9. 2026</td>
                                 <td><strong>15,10 mm</strong></td>
                                 <td>14,81 mm</td>
-                                <td><strong style="color: var(--accent, #ff6e00);">TĚSNÉ ULOŽENÍ</strong></td>
+                                <td><strong>TĚSNÉ ULOŽENÍ</strong></td>
                             </tr>
-                            <tr style="background: rgba(255,121,0,0.12);">
+                            <tr class="row-highlight">
                                 <td><strong>7</strong></td>
                                 <td>30. 9. 2026</td>
                                 <td><strong>15,15 mm</strong></td>
                                 <td>14,83 mm</td>
-                                <td><strong style="color: var(--accent, #ff6e00);">TĚSNÉ ULOŽENÍ</strong></td>
+                                <td><strong>TĚSNÉ ULOŽENÍ</strong></td>
                             </tr>
-                            <tr style="background: rgba(255,121,0,0.12);">
+                            <tr class="row-highlight">
                                 <td><strong>8</strong></td>
                                 <td>30. 9. 2026</td>
                                 <td><strong>15,20 mm</strong></td>
                                 <td>14,91 mm</td>
-                                <td><strong style="color: var(--accent, #ff6e00);">MÍRNÁ VŮLE</strong></td>
+                                <td><strong>MÍRNÁ VŮLE</strong></td>
                             </tr>
                         </tbody>
                     </table>
@@ -558,10 +804,17 @@
             </div>
         </section>
 
+        <section class="content-section conclusion-section" id="podklad">
+            <div class="section-title-row">
+                <div>
+                    <div class="section-label"><span>06</span> / PŮVODNÍ PODKLAD</div>
+                </div>
+            </div>
             <div class="document-link">
-      <div><span class="section-label">PŮVODNÍ PODKLAD</span><strong>Laboratorní protokol č. 21</strong><small>Rozměrová přesnost a funkční uložení při FDM 3D tisku</small></div>
-      <a href="Laboratornih_protokol_3D_tisk.pdf" target="_blank" rel="noopener">OTEVŘÍT PROTOKOL ↗</a>
-    </div>
+                <div><span class="section-label">PŮVODNÍ PODKLAD</span><strong>Laboratorní protokol č. 21</strong></div>
+                <a href="Laboratornih_protokol_3D_tisk.pdf" target="_blank" rel="noopener">OTEVŘÍT PROTOKOL ↗</a>
+            </div>
+        </section>
 
         <footer class="page-footer">
             <a href="index.html">← ZPĚT NA HLAVNÍ STRÁNKU</a>
@@ -570,111 +823,176 @@
         </footer>
     </main>
 
+    <!-- VÝSUVNÉ SYSTEM MENU -->
+    <div class="drawer-backdrop" id="drawer-backdrop"></div>
+    <aside class="system-drawer" id="system-drawer" aria-label="Systémové ovládání">
+        <div class="drawer-header">
+            <span class="drawer-title">// SYSTEM_CONTROL_PANEL</span>
+            <button class="close-drawer-btn" id="close-drawer" aria-label="Zavřít menu">[ ✕ ]</button>
+        </div>
+
+        <div class="drawer-body">
+            <div class="drawer-section">
+                <div class="section-label">01 // HLAVNÍ STRÁNKY</div>
+                <nav class="drawer-nav">
+                    <a href="index.html" class="nav-item">&gt; 00_HOME</a>
+                    <a href="longboard.html" class="nav-item">&gt; 01_FINAL_PROJECT (ElBord)</a>
+                    <a href="about.html" class="nav-item">&gt; 02_ABOUT_PROFILE</a>
+                </nav>
+            </div>
+
+            <div class="drawer-section">
+                <div class="section-label">02 // MINIPROJEKTY (P01–P04)</div>
+                <nav class="drawer-nav">
+                    <a href="projekt1.html" class="nav-item active">&gt; P01_3D_MODELOVANI</a>
+                    <a href="projekt2.html" class="nav-item">&gt; P02_WEBOVA_TVORBA</a>
+                    <a href="projekt3.html" class="nav-item">&gt; P03_MIKROKONTROLER</a>
+                    <a href="projekt4.html" class="nav-item">&gt; P04_LASER_A_VINYL</a>
+                </nav>
+            </div>
+
+            <div class="drawer-section">
+                <div class="section-label">03 // SYSTEM_SETTINGS</div>
+
+                <div class="setting-row">
+                    <span class="setting-title">UI_THEME</span>
+                    <div class="toggle-group" id="theme-toggle" role="group" aria-label="Přepínač tématu">
+                        <button class="toggle-btn active" data-theme="dark">DARK</button>
+                        <button class="toggle-btn" data-theme="light">LIGHT</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="drawer-footer">
+            STATUS: READY // LATENCY: 12ms
+        </div>
+    </aside>
+
+    <script src="script.js"></script>
+
     <!-- 3D PROHLÍŽEČ STL -->
     <script>
-    window.addEventListener('DOMContentLoaded', () => {
-        const container = document.querySelector('.viewer-clean');
-        const canvas = document.getElementById('canvas-3d');
-        const status = document.getElementById('model-status');
-        if (!container || !canvas) return;
+        window.addEventListener('DOMContentLoaded', () => {
+            const container = document.querySelector('.viewer-clean');
+            const canvas = document.getElementById('canvas-3d');
+            const status = document.getElementById('model-status');
+            if (!container || !canvas) return;
 
-        const setStatus = (message) => {
-            if (status) status.textContent = message;
-        };
-
-        if (!window.THREE || !THREE.STLLoader || !THREE.OrbitControls) {
-            setStatus('Nepodařilo se načíst Three.js knihovny. Zkontroluj připojení k internetu.');
-            console.error('Chybí Three.js, STLLoader nebo OrbitControls.');
-            return;
-        }
-
-        let renderer;
-        try {
-            const scene = new THREE.Scene();
-            scene.background = new THREE.Color(0x080503);
-
-            const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 5000);
-            renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-
-            const controls = new THREE.OrbitControls(camera, renderer.domElement);
-            controls.enableDamping = true;
-            controls.dampingFactor = 0.06;
-            controls.screenSpacePanning = true;
-
-            scene.add(new THREE.HemisphereLight(0xffffff, 0x39302a, 1.6));
-            const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
-            keyLight.position.set(100, 140, 120);
-            scene.add(keyLight);
-            const orangeLight = new THREE.DirectionalLight(0xff7900, 1.0);
-            orangeLight.position.set(-100, -40, -80);
-            scene.add(orangeLight);
-
-            const resize = () => {
-                const width = Math.max(container.clientWidth, 1);
-                const height = Math.max(container.clientHeight, 1);
-                renderer.setSize(width, height, false);
-                camera.aspect = width / height;
-                camera.updateProjectionMatrix();
+            const setStatus = (message, hide = false) => {
+                if (!status) return;
+                status.textContent = message;
+                status.style.display = hide ? 'none' : 'block';
             };
-            resize();
-            window.addEventListener('resize', resize);
-            if ('ResizeObserver' in window) {
-                new ResizeObserver(resize).observe(container);
+
+            if (!window.THREE || !THREE.STLLoader || !THREE.OrbitControls) {
+                setStatus('Nepodařilo se načíst Three.js knihovny. Zkontroluj připojení k internetu.');
+                console.error('Chybí Three.js, STLLoader nebo OrbitControls.');
+                return;
             }
 
-            const loader = new THREE.STLLoader();
-            // STL je ve stejné složce jako tento HTML soubor.
-            loader.load(
-                './model.stl',
-                (geometry) => {
-                    geometry.computeVertexNormals();
-                    geometry.computeBoundingBox();
-                    geometry.center();
+            let renderer;
+            try {
+                const isLight = () => document.body.classList.contains('light-theme');
 
-                    const material = new THREE.MeshStandardMaterial({
-                        color: 0xcbd2dc,
-                        roughness: 0.42,
-                        metalness: 0.12
-                    });
-                    const model = new THREE.Mesh(geometry, material);
-                    scene.add(model);
+                const scene = new THREE.Scene();
+                scene.background = new THREE.Color(isLight() ? 0xdce6f1 : 0x080503);
 
-                    const box = new THREE.Box3().setFromObject(model);
-                    const size = box.getSize(new THREE.Vector3());
-                    const center = box.getCenter(new THREE.Vector3());
-                    const maxDim = Math.max(size.x, size.y, size.z);
-                    const fitDistance = (maxDim / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-                    camera.position.set(fitDistance * 1.25, fitDistance * 0.95, fitDistance * 1.35);
-                    camera.near = Math.max(maxDim / 1000, 0.01);
-                    camera.far = Math.max(maxDim * 100, 1000);
+                const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 5000);
+                renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+                const controls = new THREE.OrbitControls(camera, renderer.domElement);
+                controls.enableDamping = true;
+                controls.dampingFactor = 0.06;
+                controls.screenSpacePanning = true;
+
+                scene.add(new THREE.HemisphereLight(0xffffff, 0x39302a, 1.6));
+                const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+                keyLight.position.set(100, 140, 120);
+                scene.add(keyLight);
+                const accentLight = new THREE.DirectionalLight(isLight() ? 0x0066cc : 0xff7900, 1.0);
+                accentLight.position.set(-100, -40, -80);
+                scene.add(accentLight);
+
+                const syncViewerTheme = () => {
+                    const light = isLight();
+                    scene.background.setHex(light ? 0xdce6f1 : 0x080503);
+                    accentLight.color.setHex(light ? 0x0066cc : 0xff7900);
+                };
+
+                new MutationObserver(syncViewerTheme).observe(document.body, {
+                    attributes: true,
+                    attributeFilter: ['class']
+                });
+
+                const resize = () => {
+                    const width = Math.max(container.clientWidth, 1);
+                    const height = Math.max(container.clientHeight, 1);
+                    renderer.setSize(width, height, false);
+                    camera.aspect = width / height;
                     camera.updateProjectionMatrix();
-                    controls.target.copy(center);
-                    controls.minDistance = maxDim * 0.35;
-                    controls.maxDistance = maxDim * 12;
-                    controls.update();
-                },
-                (xhr) => {
-                    if (xhr.lengthComputable) {
-                        setStatus(`Načítání modelu: ${Math.round(xhr.loaded / xhr.total * 100)} %`);
-                    }
-                },
-                (error) => {
-                    console.error('Chyba při načítání STL:', error);
+                };
+                resize();
+                window.addEventListener('resize', resize);
+                if ('ResizeObserver' in window) {
+                    new ResizeObserver(resize).observe(container);
                 }
-            );
 
-            const animate = () => {
-                requestAnimationFrame(animate);
-                controls.update();
-                renderer.render(scene, camera);
-            };
-            animate();
-        } catch (error) {
-            console.error('Chyba 3D prohlížeče:', error);
-            setStatus('3D prohlížeč se nepodařilo spustit. Podrobnosti jsou v konzoli prohlížeče.');
-        }
-    });
+                const loader = new THREE.STLLoader();
+                loader.load(
+                    './model.stl',
+                    (geometry) => {
+                        geometry.computeVertexNormals();
+                        geometry.computeBoundingBox();
+                        geometry.center();
+
+                        const material = new THREE.MeshStandardMaterial({
+                            color: 0xcbd2dc,
+                            roughness: 0.42,
+                            metalness: 0.12
+                        });
+                        const model = new THREE.Mesh(geometry, material);
+                        scene.add(model);
+
+                        const box = new THREE.Box3().setFromObject(model);
+                        const size = box.getSize(new THREE.Vector3());
+                        const center = box.getCenter(new THREE.Vector3());
+                        const maxDim = Math.max(size.x, size.y, size.z);
+                        const fitDistance = (maxDim / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+                        camera.position.set(fitDistance * 1.25, fitDistance * 0.95, fitDistance * 1.35);
+                        camera.near = Math.max(maxDim / 1000, 0.01);
+                        camera.far = Math.max(maxDim * 100, 1000);
+                        camera.updateProjectionMatrix();
+                        controls.target.copy(center);
+                        controls.minDistance = maxDim * 0.35;
+                        controls.maxDistance = maxDim * 12;
+                        controls.update();
+
+                        setStatus('3D model načten', true);
+                    },
+                    (xhr) => {
+                        if (xhr.lengthComputable) {
+                            setStatus(`Načítání modelu: ${Math.round(xhr.loaded / xhr.total * 100)} %`);
+                        }
+                    },
+                    (error) => {
+                        console.error('Chyba při načítání STL:', error);
+                        setStatus('Model se nepodařilo načíst (model.stl).');
+                    }
+                );
+
+                const animate = () => {
+                    requestAnimationFrame(animate);
+                    controls.update();
+                    renderer.render(scene, camera);
+                };
+                animate();
+            } catch (error) {
+                console.error('Chyba 3D prohlížeče:', error);
+                setStatus('3D prohlížeč se nepodařilo spustit. Podrobnosti jsou v konzoli prohlížeče.');
+            }
+        });
     </script>
 </body>
 

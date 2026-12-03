@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ZPC Portfolio — P02: Webová tvorba, architektura portfolia a předchozí webové projekty.">
+    <title>P02 | Webová tvorba — ZPC Portfolio</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700;800&family=Orbitron:wght@600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="ZPC-web3.css">
+    <link rel="stylesheet" href="projekt01.css">
+
+    <style>
+        .intro-full {
+            display: block;
+            padding: 40px 0;
+            border-bottom: 1px solid var(--p01-line);
+        }
+
+        .section-lead-full {
+            max-width: 100%;
+            color: var(--p01-muted);
+            font-size: .82rem;
+            line-height: 1.85;
+            margin: 0 0 18px;
+        }
+
+        .project-heading {
+            align-items: stretch;
+            justify-content: space-between;
+            gap: 48px;
+        }
+
+        .project-heading-copy {
+            flex: 0 1 auto;
+        }
+
+        .header-code-box {
+            flex: 1 1 300px;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 24px 26px;
+        }
+
+        .typewriter {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            overflow: hidden;
+            container-type: inline-size;
+            --cycle: 10s;
+        }
+
+        .typewriter pre {
+            margin: 0;
+            font-family: var(--mono, monospace);
+            font-size: clamp(0.85rem, 3.85cqw, 1.45rem);
+            font-weight: 600;
+            line-height: 2.05;
+            color: var(--accent, #ff6e00);
+        }
+
+        .typewriter .line {
+            display: block;
+            width: 0;
+            overflow: hidden;
+            white-space: pre;
+            border-right: 3px solid transparent;
+        }
+
+        .l1 { animation: type-l1 var(--cycle) infinite; }
+        @keyframes type-l1 {
+            0% { width: 0; border-right-color: var(--accent, #ff6e00); animation-timing-function: steps(15, end); }
+            9% { width: 15ch; border-right-color: var(--accent, #ff6e00); }
+            9.1%, 96% { width: 15ch; border-right-color: transparent; }
+            96.1%, 100% { width: 0; border-right-color: transparent; }
+        }
+
+        .l2 { animation: type-l2 var(--cycle) infinite; }
+        @keyframes type-l2 {
+            0%, 9.9% { width: 0; border-right-color: transparent; }
+            10% { width: 0; border-right-color: var(--accent, #ff6e00); animation-timing-function: steps(16, end); }
+            19% { width: 16ch; border-right-color: var(--accent, #ff6e00); }
+            19.1%, 96% { width: 16ch; border-right-color: transparent; }
+            96.1%, 100% { width: 0; border-right-color: transparent; }
+        }
+
+        .l3 { animation: type-l3 var(--cycle) infinite; }
+        @keyframes type-l3 {
+            0%, 19.9% { width: 0; border-right-color: transparent; }
+            20% { width: 0; border-right-color: var(--accent, #ff6e00); animation-timing-function: steps(8, end); }
+            26% { width: 8ch; border-right-color: var(--accent, #ff6e00); }
+            26.1%, 96% { width: 8ch; border-right-color: transparent; }
+            96.1%, 100% { width: 0; border-right-color: transparent; }
+        }
+
+        .l4 { animation: type-l4 var(--cycle) infinite; }
+        @keyframes type-l4 {
+            0%, 26.9% { width: 0; border-right-color: transparent; }
+            27% { width: 0; border-right-color: var(--accent, #ff6e00); animation-timing-function: steps(26, end); }
+            42% { width: 26ch; border-right-color: var(--accent, #ff6e00); }
+            42.1%, 96% { width: 26ch; border-right-color: transparent; }
+            96.1%, 100% { width: 0; border-right-color: transparent; }
+        }
+
+        .l5 { animation: type-l5 var(--cycle) infinite; }
+        @keyframes type-l5 {
+            0%, 42.9% { width: 0; border-right-color: transparent; }
+            43% { width: 0; border-right-color: var(--accent, #ff6e00); animation-timing-function: steps(40, end); }
+            67% { width: 40ch; border-right-color: var(--accent, #ff6e00); }
+            67.1%, 96% { width: 40ch; border-right-color: transparent; }
+            96.1%, 100% { width: 0; border-right-color: transparent; }
+        }
+
+        .l6 { animation: type-l6 var(--cycle) infinite; }
+        @keyframes type-l6 {
+            0%, 67.9% { width: 0; border-right-color: transparent; }
+            68% { width: 0; border-right-color: var(--accent, #ff6e00); animation-timing-function: steps(9, end); }
+            74% { width: 9ch; border-right-color: var(--accent, #ff6e00); }
+            77%, 83%, 89%, 95% { width: 9ch; border-right-color: transparent; }
+            80%, 86%, 92% { width: 9ch; border-right-color: var(--accent, #ff6e00); }
+            96.1%, 100% { width: 0; border-right-color: transparent; }
+        }
+
+        .featured-web-card {
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            gap: 26px;
+            align-items: center;
+            padding: 22px;
+            border: 1px solid var(--p01-orange);
+            background: linear-gradient(110deg, var(--p01-orange-soft), var(--p01-panel));
+            margin-top: 16px;
+        }
+
+        .featured-web-card h3 {
+            color: var(--p01-text);
+            font-family: Orbitron, sans-serif;
+            font-size: 1.05rem;
+            margin: 0 0 10px;
+        }
+
+        .featured-web-card p {
+            color: var(--p01-muted);
+            line-height: 1.75;
+            margin: 0 0 12px;
+        }
+
+        /* Podbarvení pod obrázky webovek — tmavé v dark, tónované modro-šedé v light */
+        .project-slider {
+            position: relative;
+            width: 100%;
+            height: 270px;
+            background: #0d0906;
+            border: 1px solid var(--p01-line);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 14px;
+        }
+
+        body.light-theme .project-slider {
+            background: #dce6f1;
+        }
+
+        .featured-web-card .project-slider {
+            margin-top: 0;
+            height: 290px;
+        }
+
+        .project-slider img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: opacity 0.2s ease;
+        }
+
+        .slider-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 3;
+            width: 34px;
+            height: 46px;
+            display: grid;
+            place-items: center;
+            background: rgba(8, 5, 3, 0.82);
+            border: 1px solid var(--p01-orange);
+            color: var(--p01-orange);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        body.light-theme .slider-btn {
+            background: rgba(220, 230, 241, 0.92);
+        }
+
+        .slider-btn:hover {
+            background: var(--p01-orange);
+            color: var(--bg);
+        }
+
+        .slider-prev { left: 10px; }
+        .slider-next { right: 10px; }
+
+        .slider-counter {
+            position: absolute;
+            right: 10px;
+            bottom: 10px;
+            z-index: 3;
+            padding: 3px 8px;
+            background: rgba(8, 5, 3, 0.85);
+            border: 1px solid var(--p01-line);
+            color: var(--p01-muted);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+        }
+
+        body.light-theme .slider-counter {
+            background: rgba(220, 230, 241, 0.92);
+            color: var(--p01-text);
+        }
+
+        .project-ext-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 12px;
+            padding: 9px 14px;
+            border: 1px solid var(--p01-orange);
+            background: var(--p01-orange-soft);
+            color: var(--p01-orange);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .project-ext-link:hover {
+            background: var(--p01-orange);
+            color: var(--bg);
+        }
+
+        .card-bottom-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid var(--p01-table-border);
+        }
+
+        .card-bottom-row .formula {
+            padding-top: 0;
+        }
+
+        .card-bottom-row .project-ext-link {
+            margin-top: 0;
+        }
+
+        @media (max-width: 900px) {
+            .project-heading {
+                flex-direction: column;
+                gap: 24px;
+            }
+            .header-code-box {
+                width: 100%;
+                flex: none;
+            }
+            .featured-web-card {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+
+<body>
+    <main class="container p01-container">
+        <header class="project-header">
+            <div class="brand-row">
+                <a class="brand" href="index.html"><span class="brand-mark">//</span> ZPC <span>PORTFOLIO</span></a>
+                <button class="menu-trigger-btn" id="menu-trigger" aria-label="Otevřít systémové menu">
+                    <span class="dots-icon">⋮</span>
+                </button>
+            </div>
+
+            <div class="project-heading">
+                <div class="project-heading-copy">
+                    <div class="project-kicker"><span>P02 </span>/ WEBOVÁ TVORBA</div>
+                    <h1>WEBOVÁ TVORBA<br><em>FRONTEND &amp; HOSTING</em></h1>
+                    <p>Návrh, kódování a publikace osobního projektového portfolia v čistém HTML, CSS a JavaScriptu na platformě GitHub Pages, doplněné o přehled dřívějších webových projektů.</p>
+                </div>
+                <div class="header-code-box" aria-label="Ukázka HTML kódu">
+                    <div class="typewriter">
+                        <pre><code><span class="line l1">&lt;!DOCTYPE html&gt;</span><span class="line l2">&lt;html lang="cs"&gt;</span><span class="line l3">  &lt;head&gt;</span><span class="line l4">    &lt;meta charset="UTF-8"&gt;</span><span class="line l5">    &lt;title&gt;P02|web-ZPC Portfolio&lt;/title&gt;</span><span class="line l6">  &lt;/head&gt;</span></code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-full-slant-wrapper">
+                <nav class="nav-full-slant" aria-label="Navigace stránek">
+                    <a href="index.html"><b>00</b> HLAVNÍ STRÁNKA</a>
+                    <a href="longboard.html"><b>01</b> LONGBOARD</a>
+                    <a href="projekt1.html"><b>P01</b> 3D TISK</a>
+                    <a href="projekt2.html" class="current" aria-current="page"><b>P02</b> WEBOVÁ TVORBA</a>
+                    <a href="projekt3.html"><b>P03</b> MIKROKONTROLÉR</a>
+                    <a href="projekt4.html"><b>P04</b> LASER A VINYL</a>
+                </nav>
+            </div>
+        </header>
+
+        <section class="intro-full">
+            <div class="intro-text">
+                <div class="section-label"><span>01</span> / KONCEPT A ARCHITEKTURA PORTFOLIA</div>
+                <h2>Jak tento web vznikl?</h2>
+                <p>Cílem úlohy bylo navrhnout a nakódovat funkční webové portfolio, které slouží jako rozcestník a technická dokumentace pro všechny projekty v předmětu Jak vytvořit (téměř) cokoliv.</p>
+                <p>Web je postaven bez použití externích frontendových frameworků. Důraz byl kladen na přehlednou strukturu dokumentace, responzivní rozvržení pro mobilní zařízení i desktop a jednotný vizuální styl inspirovaný technickými výkresy a HUD rozhraním.</p>
+            </div>
+        </section>
+
+        <section class="content-section" id="technologie">
+            <div class="section-title-row">
+                <div>
+                    <div class="section-label"><span>02</span> / POUŽITÉ TECHNOLOGIE</div>
+                    <h2>Kód, stylování a interaktivita</h2>
+                </div>
+            </div>
+            <p class="section-lead-full">Jednotlivé vrstvy webu jsou odděleny tak, aby se design dal snadno upravovat napříč všemi projektovými stránkami z jednoho místa.</p>
+
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Vrstva</th>
+                            <th>Soubory</th>
+                            <th>Klíčové prvky a řešení</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>HTML5</td>
+                            <td><code>index.html</code>, <code>project02.html</code></td>
+                            <td>Sémantické členění (<code>header</code>, <code>main</code>, <code>section</code>, <code>aside</code>), ARIA popisky pro přístupnost, vlastní formulářové a tabulkové prvky.</td>
+                        </tr>
+                        <tr>
+                            <td>CSS3</td>
+                            <td><code>ZPC-web3.css</code>, <code>projekt01.css</code></td>
+                            <td>Design systém řízený přes CSS proměnné (<code>:root</code>), responzivní mřížky (CSS Grid), šikmé ořezy prvků pomocí <code>clip-path</code> a plynulé přechody.</td>
+                        </tr>
+                        <tr>
+                            <td>JavaScript</td>
+                            <td><code>script.js</code></td>
+                            <td>Ovládání výsuvného bočního panelu (System Drawer), ukládání motivu do <code>localStorage</code> a automatická výměna SVG ilustrací podle aktivního tématu.</td>
+                        </tr>
+                        <tr>
+                            <td>Publikace</td>
+                            <td>GitHub Repozitář</td>
+                            <td>Statický hosting přes GitHub Pages s automatickým nasazením změn po každém commitu na veřejnou adresu bez nákladů na provoz.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="content-section" id="zkusenosti">
+            <div class="section-title-row">
+                <div>
+                    <div class="section-label"><span>03</span> / DALŠÍ WEBOVÉ PROJEKTY</div>
+                    <h2>Vlastní aplikace a předchozí tvorba</h2>
+                </div>
+            </div>
+            <p class="section-lead-full">Kromě tohoto portfolia vytvářím interaktivní studijní pomůcky do prohlížeče a mám za sebou návrh i správu webu neziskové organizace.</p>
+
+            <article class="featured-web-card">
+                <div>
+                    <div class="section-label"><span>AKTUÁLNÍ NÁSTROJ // STUDY APP</span></div>
+                    <h3>Webové flashkarty se vzorečky</h3>
+                    <p>Vlastní webová aplikace vytvořená pro efektivní učení a procvičování vzorečků. Kartičky umožňují rychlé otáčení mezi zadáním a správným vztahem, filtrování podle okruhů a průběžné opakování přímo v prohlížeči.</p>
+                    <a href="ODKAZ-NA-FLASHKARTY" target="_blank" rel="noopener" class="project-ext-link">OTEVŘÍT FLASHKARTY ↗</a>
+                </div>
+
+                <div class="project-slider" data-images="obrázky/flashkarty-1.png, obrázky/flashkarty-2.png">
+                    <button type="button" class="slider-btn slider-prev" aria-label="Předchozí obrázek">&lt;</button>
+                    <img src="obrázky/flashkarty-1.png" alt="Ukázka webových flashkaret se vzorečky">
+                    <button type="button" class="slider-btn slider-next" aria-label="Další obrázek">&gt;</button>
+                    <span class="slider-counter">1 / 2</span>
+                </div>
+            </article>
+
+            <div class="result-pair">
+                <article class="result-card">
+                    <div class="section-label"><span>WEB DESIGN &amp; SPRÁVA</span></div>
+                    <h3>Spolek Načase z.s.</h3>
+                    <p>Působím jako designér a správce webových stránek pro studentský a středoškolský dobrovolnický spolek <strong>Načase z.s.</strong> se sídlem v Brně (Řehořova 1022/22, 618 00 Brno), který působí po celé České republice.</p>
+                    <p>Spolek pořádá akce a přednášky pro studenty i veřejnost, zaměřuje se na zlepšování vzdělávání a otevírá témata jako finanční gramotnost, duševní hygiena, globální oteplování nebo aktuální společenské otázky.</p>
+
+                    <div class="project-slider" data-images="obrázky/nacase-web.png, obrázky/nacase-web-2.png, obrázky/nacase-web-3.png">
+                        <button type="button" class="slider-btn slider-prev" aria-label="Předchozí obrázek">&lt;</button>
+                        <img src="obrázky/nacase-web.png" alt="Náhled webových stránek spolku Načase z.s.">
+                        <button type="button" class="slider-btn slider-next" aria-label="Další obrázek">&gt;</button>
+                        <span class="slider-counter">1 / 3</span>
+                    </div>
+                </article>
+
+                <article class="result-card">
+                    <div class="section-label"><span>PRVNÍ PROJEKT</span></div>
+                    <h3>Prohlížečová klikací hra</h3>
+                    <p>Moje úplně první zkušenost s tvorbou webu vznikla ještě v dětství v podobě online „point-and-click“ hry. Princip spočíval v prozkoumávání herních obrazovek a hledání aktivních míst, přes která se hráč kliknutím posouval dál v příběhu.</p>
+                    <p>Projekt vznikal v době před nástupem moderních AI nástrojů — veškerá struktura jednotlivých obrazovek, prolinkování i základní stylování byly napsány komplečně ručně.</p>
+
+                    <div class="project-slider" data-images="obrázky/klikaci-hra.png, obrázky/klikaci-hra-2.png">
+                        <button type="button" class="slider-btn slider-prev" aria-label="Předchozí obrázek">&lt;</button>
+                        <img src="obrázky/klikaci-hra.png" alt="Ukázka z dětské webové klikací hry">
+                        <button type="button" class="slider-btn slider-next" aria-label="Další obrázek">&gt;</button>
+                        <span class="slider-counter">1 / 2</span>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <footer class="page-footer">
+            <a href="projekt1.html">← PŘEDCHOZÍ PROJEKT (P01)</a>
+            <span>ZPC PORTFOLIO / PROJEKT P02</span>
+            <a href="project03.html">DALŠÍ PROJEKT (P03) →</a>
+        </footer>
+    </main>
+
+    <div class="drawer-backdrop" id="drawer-backdrop"></div>
+    <aside class="system-drawer" id="system-drawer" aria-label="Systémové ovládání">
+        <div class="drawer-header">
+            <span class="drawer-title">// SYSTEM_CONTROL_PANEL</span>
+            <button class="close-drawer-btn" id="close-drawer" aria-label="Zavřít menu">[ ✕ ]</button>
+        </div>
+
+        <div class="drawer-body">
+            <div class="drawer-section">
+                <div class="section-label">01 // HLAVNÍ STRÁNKY</div>
+                <nav class="drawer-nav">
+                    <a href="index.html" class="nav-item">&gt; 00_HOME</a>
+                    <a href="longboard.html" class="nav-item">&gt; 01_FINAL_PROJECT (ElBord)</a>
+                    <a href="about.html" class="nav-item">&gt; 02_ABOUT_PROFILE</a>
+                </nav>
+            </div>
+
+            <div class="drawer-section">
+                <div class="section-label">02 // MINIPROJEKTY (P01–P04)</div>
+                <nav class="drawer-nav">
+                    <a href="projekt1.html" class="nav-item">&gt; P01_3D_MODELOVANI</a>
+                    <a href="projekt2.html" class="nav-item active">&gt; P02_WEBOVA_TVORBA</a>
+                    <a href="projekt3.html" class="nav-item">&gt; P03_MIKROKONTROLER</a>
+                    <a href="projekt4.html" class="nav-item">&gt; P04_LASER_A_VINYL</a>
+                </nav>
+            </div>
+
+            <div class="drawer-section">
+                <div class="section-label">03 // SYSTEM_SETTINGS</div>
+
+                <div class="setting-row">
+                    <span class="setting-title">UI_THEME</span>
+                    <div class="toggle-group" id="theme-toggle" role="group" aria-label="Přepínač tématu">
+                        <button class="toggle-btn active" data-theme="dark">DARK</button>
+                        <button class="toggle-btn" data-theme="light">LIGHT</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="drawer-footer">
+            STATUS: READY // LATENCY: 12ms
+        </div>
+    </aside>
+
+    <script src="script.js"></script>
+    <script>
+        document.querySelectorAll('.project-slider').forEach(slider => {
+            const images = slider.dataset.images.split(',').map(s => s.trim()).filter(Boolean);
+            const imgEl = slider.querySelector('img');
+            const counterEl = slider.querySelector('.slider-counter');
+            const prevBtn = slider.querySelector('.slider-prev');
+            const nextBtn = slider.querySelector('.slider-next');
+            let index = 0;
+
+            const updateSlider = () => {
+                imgEl.src = images[index];
+                if (counterEl) counterEl.textContent = `${index + 1} / ${images.length}`;
+            };
+
+            if (images.length <= 1) {
+                prevBtn.style.display = 'none';
+                nextBtn.style.display = 'none';
+                if (counterEl) counterEl.style.display = 'none';
+            }
+
+            prevBtn.addEventListener('click', () => {
+                index = (index - 1 + images.length) % images.length;
+                updateSlider();
+            });
+
+            nextBtn.addEventListener('click', () => {
+                index = (index + 1) % images.length;
+                updateSlider();
+            });
+
+            updateSlider();
+        });
+    </script>
+</body>
+
+</html>

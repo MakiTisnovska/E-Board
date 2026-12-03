@@ -57,7 +57,7 @@ themeGroups.forEach(group => {
 function enableLightTheme() {
     document.body.classList.add("light-theme");
     localStorage.setItem("theme", "light");
-    
+
     document.querySelectorAll("#theme-toggle .toggle-btn").forEach(b => {
         b.classList.toggle("active", b.dataset.theme === "light");
     });
@@ -68,7 +68,7 @@ function enableLightTheme() {
 function disableLightTheme() {
     document.body.classList.remove("light-theme");
     localStorage.setItem("theme", "dark");
-    
+
     document.querySelectorAll("#theme-toggle .toggle-btn").forEach(b => {
         b.classList.toggle("active", b.dataset.theme === "dark");
     });
@@ -76,11 +76,11 @@ function disableLightTheme() {
     updateImages(false);
 }
 
-// Funkce pro výměnu sady obrázků
+// Funkce pro výměnu sady obrázků (úvodní stránka i hlavičky projektů)
 function updateImages(isLight) {
-    document.querySelectorAll(".image, .image_grid").forEach(img => {
+    document.querySelectorAll(".image, .image_grid, .header-illustration img").forEach(img => {
         const src = img.getAttribute("src");
-        if (!src) return;
+        if (!src || !src.endsWith(".svg")) return;
 
         if (isLight) {
             if (!src.includes("_svetly.svg")) {
@@ -92,7 +92,7 @@ function updateImages(isLight) {
     });
 
     document.querySelectorAll(".hero-bg").forEach(bg => {
-        let style = bg.style.backgroundImage;
+        const style = bg.style.backgroundImage;
         if (!style) return;
 
         if (isLight) {
@@ -106,30 +106,7 @@ function updateImages(isLight) {
 }
 
 // ==========================================
-// 3. SPRÁVA JAZYKA (CZ / EN)
-// ==========================================
-const langGroups = document.querySelectorAll("#lang-toggle");
-
-langGroups.forEach(group => {
-    group.querySelectorAll(".toggle-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-            const selectedLang = btn.dataset.lang;
-            localStorage.setItem("lang", selectedLang);
-
-            document.querySelectorAll("#lang-toggle .toggle-btn").forEach(b => {
-                b.classList.toggle("active", b.dataset.lang === selectedLang);
-            });
-        });
-    });
-});
-
-const savedLang = localStorage.getItem("lang") || "cs";
-document.querySelectorAll("#lang-toggle .toggle-btn").forEach(b => {
-    b.classList.toggle("active", b.dataset.lang === savedLang);
-});
-
-// ==========================================
-// 4. SYSTEM READY LOGIKA
+// 3. SYSTEM READY LOGIKA
 // ==========================================
 const projectGrid = document.getElementById("project-grid");
 if (projectGrid?.querySelectorAll(".card").length > 0) {
