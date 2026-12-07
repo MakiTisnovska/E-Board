@@ -32,6 +32,18 @@ document.addEventListener("keydown", (e) => {
 // ==========================================
 const themeGroups = document.querySelectorAll("#theme-toggle");
 
+// Vstříknutí CSS pravidla pro automatické přebarvení oranžových SVG na modrou ve světlém režimu
+if (!document.getElementById("auto-blue-svg-style")) {
+    const style = document.createElement("style");
+    style.id = "auto-blue-svg-style";
+    style.textContent = `
+        body.light-theme img.auto-blue-svg {
+            filter: hue-rotate(185deg) saturate(1.35) brightness(0.92);
+        }
+    `;
+    document.head.appendChild(style);
+}
+
 const savedTheme = localStorage.getItem("theme");
 const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
 
@@ -79,15 +91,30 @@ function disableLightTheme() {
 // Funkce pro výměnu sady obrázků (úvodní stránka i hlavičky projektů)
 function updateImages(isLight) {
     document.querySelectorAll(".image, .image_grid, .header-illustration img").forEach(img => {
-        const src = img.getAttribute("src");
-        if (!src || !src.endsWith(".svg")) return;
+        const currentSrc = img.getAttribute("src");
+        if (!currentSrc || !currentSrc.endsWith(".svg")) return;
+
+        if (!img.dataset.baseSvg) {
+            img.dataset.baseSvg = currentSrc.replace("_svetly.svg", ".svg");
+        }
+
+        const baseSrc = img.dataset.baseSvg;
 
         if (isLight) {
-            if (!src.includes("_svetly.svg")) {
-                img.setAttribute("src", src.replace(".svg", "_svetly.svg"));
-            }
+            const lightSrc = baseSrc.replace(".svg", "_svetly.svg");
+            const tester = new Image();
+            tester.onload = () => {
+                img.classList.remove("auto-blue-svg");
+                img.setAttribute("src", lightSrc);
+            };
+            tester.onerror = () => {
+                img.setAttribute("src", baseSrc);
+                img.classList.add("auto-blue-svg");
+            };
+            tester.src = lightSrc;
         } else {
-            img.setAttribute("src", src.replace("_svetly.svg", ".svg"));
+            img.classList.remove("auto-blue-svg");
+            img.setAttribute("src", baseSrc);
         }
     });
 

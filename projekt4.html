@@ -59,21 +59,14 @@
             display: block;
         }
 
-        /* Záložní zobrazení při lokálním otevření přes file://: červená zůstává červená, černá -> bílá */
         .svg-preview-box img {
             width: 100%;
             max-width: 820px;
             height: auto;
             display: block;
-            filter: invert(1) hue-rotate(180deg) saturate(1.4);
         }
 
-        /* Ve světlém režimu původní červená + černá */
-        body.light-theme .svg-preview-box img {
-            filter: none;
-        }
-
-        /* Inline SVG: oranžová řezací linie je VŽDY oranžová (#ff0000) */
+        /* Vnější obrys jmenovky a blesku (vektorový řez) zůstává VŽDY oranžový */
         .svg-preview-box svg .laser-cut {
             stroke: #ff6e00 !important;
         }
@@ -87,7 +80,7 @@
             stroke: #ffffff !important;
         }
 
-        /* Světlý režim: gravírování je černé */
+        /* Světlý režim: gravírování je tmavé (černé) */
         body.light-theme .svg-preview-box svg .laser-engrave-fill {
             fill: #0f172a !important;
         }
@@ -121,7 +114,7 @@
             margin-top: 3px;
         }
 
-        /* Řez: vždy červená */
+        /* Řez: vždy oranžová */
         .swatch-cut {
             background: #ff6e00;
             box-shadow: 0 0 8px #ff6e00;
@@ -459,7 +452,7 @@
         </section>
 
         <footer class="page-footer">
-            <a href="project03.html">← PŘEDCHOZÍ PROJEKT (P03)</a>
+            <a href="projekt3.html">← PŘEDCHOZÍ PROJEKT (P03)</a>
             <span>ZPC PORTFOLIO / PROJEKT P04</span>
             <a href="index.html">ZPĚT NA HLAVNÍ STRÁNKU →</a>
         </footer>
@@ -511,10 +504,29 @@
 
     <script src="script.js"></script>
     <script>
-        // Načte vizitka.svg jako inline SVG: červená řezací linie zůstává červená, gravírování se mění bílá / černá
+        // Vnější řezací linie (červená / oranžová) zůstává VŽDY oranžová, gravírování se mění bílá (dark) / černá (light)
         document.addEventListener('DOMContentLoaded', async () => {
             const container = document.getElementById('vizitka-container');
             if (!container) return;
+
+            const isCutColor = (val) => {
+                if (!val) return false;
+                const v = val.toLowerCase().replace(/\s+/g, '');
+                return (
+                    v.includes('ff0000') ||
+                    v.includes('ff6e00') ||
+                    v.includes('ff7900') ||
+                    v.includes('ff6600') ||
+                    v.includes('ff8c00') ||
+                    v.includes('f00') ||
+                    v.includes('255,0,0') ||
+                    v.includes('255,110,0') ||
+                    v.includes('255,121,0') ||
+                    v.includes('255,102,0') ||
+                    v.includes('red') ||
+                    v.includes('orange')
+                );
+            };
 
             try {
                 const res = await fetch('obrázky/vizitka.svg');
@@ -524,34 +536,39 @@
                 const svg = doc.querySelector('svg');
                 if (!svg) return;
 
+                // Zjistíme případné CSS třídy definované uvnitř <style> v SVG (např. z Illustratoru)
+                const cutClasses = new Set();
+                svg.querySelectorAll('style').forEach(st => {
+                    const rules = st.textContent.split('}');
+                    rules.forEach(rule => {
+                        const [selector, body] = rule.split('{');
+                        if (selector && body && isCutColor(body)) {
+                            const matches = selector.match(/\.[a-zA-Z0-9_-]+/g);
+                            if (matches) matches.forEach(m => cutClasses.add(m.slice(1)));
+                        }
+                    });
+                });
+
                 svg.querySelectorAll('*').forEach((el) => {
-                    const styleAttr = (el.getAttribute('style') || '').toLowerCase();
-                    const strokeAttr = (el.getAttribute('stroke') || '').toLowerCase();
-                    const fillAttr = (el.getAttribute('fill') || '').toLowerCase();
+                    const tag = el.tagName.toLowerCase();
+                    if (['svg', 'defs', 'style', 'g', 'clippath', 'mask', 'title', 'desc'].includes(tag)) return;
 
-                    const isRed =
-                        strokeAttr.includes('ff0000') ||
-                        strokeAttr.includes('255, 0, 0') ||
-                        strokeAttr.includes('255,0,0') ||
-                        strokeAttr === 'red' ||
-                        styleAttr.includes('ff0000') ||
-                        styleAttr.includes('255, 0, 0') ||
-                        styleAttr.includes('255,0,0');
+                    const styleAttr = el.getAttribute('style') || '';
+                    const strokeAttr = el.getAttribute('stroke') || '';
+                    const fillAttr = el.getAttribute('fill') || '';
+                    const hasCutClass = Array.from(el.classList).some(c => cutClasses.has(c));
 
-                    if (isRed) {
+                    if (hasCutClass || isCutColor(strokeAttr) || isCutColor(styleAttr)) {
                         el.classList.add('laser-cut');
                     } else {
-                        if (fillAttr && fillAttr !== 'none') {
-                            el.classList.add('laser-engrave-fill');
-                        } else if (!fillAttr && !styleAttr.includes('fill:none') && !styleAttr.includes('fill: none')) {
-                            if (['path', 'rect', 'circle', 'polygon', 'ellipse', 'text', 'tspan'].includes(el.tagName.toLowerCase())) {
-                                el.classList.add('laser-engrave-fill');
-                            }
-                        }
+                        const hasNoFill = fillAttr.toLowerCase() === 'none' || /fill\s*:\s*none/i.test(styleAttr);
+                        const hasStroke = (strokeAttr && strokeAttr.toLowerCase() !== 'none') ||
+                            (/stroke\s*:/i.test(styleAttr) && !/stroke\s*:\s*none/i.test(styleAttr));
 
-                        if (strokeAttr && strokeAttr !== 'none') {
-                            el.classList.add('laser-engrave-stroke');
-                        } else if (styleAttr.includes('stroke:') && !styleAttr.includes('stroke:none') && !styleAttr.includes('stroke: none')) {
+                        if (!hasNoFill) {
+                            el.classList.add('laser-engrave-fill');
+                        }
+                        if (hasStroke) {
                             el.classList.add('laser-engrave-stroke');
                         }
                     }
@@ -560,7 +577,7 @@
                 container.innerHTML = '';
                 container.appendChild(svg);
             } catch (e) {
-                // Při lokálním otevření přes file:// zůstane záložní <img>
+                // Záložní <img> při otevření mimo server
             }
         });
     </script>
