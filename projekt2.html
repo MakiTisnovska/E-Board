@@ -158,7 +158,7 @@
         .project-slider {
             position: relative;
             width: 100%;
-            height: 270px;
+            aspect-ratio: 16 / 10;
             background: #0d0906;
             border: 1px solid var(--p01-line);
             border-radius: 6px;
@@ -172,7 +172,6 @@
 
         .featured-web-card .project-slider {
             margin-top: 0;
-            height: 290px;
         }
 
         .project-slider img {
@@ -181,6 +180,61 @@
             object-fit: cover;
             display: block;
             transition: opacity 0.2s ease;
+        }
+
+        /* Scrollovatelný náhled dlouhé webové stránky uvnitř poměru 16:10 */
+        .project-slider.scrollable-screen {
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .project-slider.scrollable-screen::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .project-slider.scrollable-screen::-webkit-scrollbar-track {
+            background: rgba(15, 15, 25, 0.85);
+        }
+
+        .project-slider.scrollable-screen::-webkit-scrollbar-thumb {
+            background: var(--p01-orange);
+            border-radius: 4px;
+        }
+
+        .project-slider.scrollable-screen img {
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .slider-controls-sticky {
+            position: sticky;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 0;
+            z-index: 4;
+        }
+
+        .project-slider.scrollable-screen .slider-prev {
+            position: absolute;
+            top: 120px;
+            left: 10px;
+            transform: none;
+        }
+
+        .project-slider.scrollable-screen .slider-next {
+            position: absolute;
+            top: 120px;
+            right: 10px;
+            transform: none;
+        }
+
+        .project-slider.scrollable-screen .slider-counter {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            bottom: auto;
         }
 
         .slider-btn {
@@ -290,6 +344,8 @@
 
 
 <body>
+    <div class="grid-bg"></div>
+
     <main class="container p01-container">
         <header class="project-header">
             <div class="brand-row">
@@ -354,7 +410,7 @@
                     <tbody>
                         <tr>
                             <td>HTML5</td>
-                            <td><code>index.html</code>, <code>project02.html</code></td>
+                            <td><code>index.html</code>, <code>projekt2.html</code></td>
                             <td>Sémantické členění (<code>header</code>, <code>main</code>, <code>section</code>, <code>aside</code>), ARIA popisky pro přístupnost, vlastní formulářové a tabulkové prvky.</td>
                         </tr>
                         <tr>
@@ -407,27 +463,31 @@
                     <div class="section-label"><span>WEB DESIGN &amp; SPRÁVA</span></div>
                     <h3>Spolek Načase z.s.</h3>
                     <p>Působím jako designér a správce webových stránek pro studentský a středoškolský dobrovolnický spolek <strong>Načase z.s.</strong> se sídlem v Brně (Řehořova 1022/22, 618 00 Brno), který působí po celé České republice.</p>
-                    <p>Spolek pořádá akce a přednášky pro studenty i veřejnost, zaměřuje se na zlepšování vzdělávání a otevírá témata jako finanční gramotnost, duševní hygiena, globální oteplování nebo aktuální společenské otázky.</p>
+                    <p>Spolek pořádá akce a přednášky pro studenty i veřejnost, zaměřuje se na zlepšování vzdělávání a otevírá témata jako finanční gramotnost, duševní hygiena, globální oteplování nebo aktuální společenské otázky. Uvnitř náhledu můžeš scrollovat celou stránkou a šipkami přepínat podstránky.</p>
 
-                    <div class="project-slider" data-images="obrázky/nacase-web.png, obrázky/nacase-web-2.png, obrázky/nacase-web-3.png">
-                        <button type="button" class="slider-btn slider-prev" aria-label="Předchozí obrázek">&lt;</button>
-                        <img src="obrázky/nacase-web.png" alt="Náhled webových stránek spolku Načase z.s.">
-                        <button type="button" class="slider-btn slider-next" aria-label="Další obrázek">&gt;</button>
-                        <span class="slider-counter">1 / 3</span>
+                    <div class="project-slider scrollable-screen"
+                        data-images="obrázky/nacase5.png, obrázky/nacase6.png, obrázky/nacase1.png, obrázky/nacase2.png, obrázky/nacase3.png, obrázky/nacase4.png">
+                        <div class="slider-controls-sticky">
+                            <button type="button" class="slider-btn slider-prev" aria-label="Předchozí stránka">&lt;</button>
+                            <button type="button" class="slider-btn slider-next" aria-label="Další stránka">&gt;</button>
+                            <span class="slider-counter">1 / 6</span>
+                        </div>
+                        <img src="obrázky/nacase5.png"
+                            alt="Náhled webových stránek spolku Načase z.s.">
                     </div>
                 </article>
 
                 <article class="result-card">
                     <div class="section-label"><span>PRVNÍ PROJEKT</span></div>
                     <h3>Prohlížečová klikací hra</h3>
-                    <p>Moje úplně první zkušenost s tvorbou webu vznikla ještě v dětství v podobě online „point-and-click“ hry. Princip spočíval v prozkoumávání herních obrazovek a hledání aktivních míst, přes která se hráč kliknutím posouval dál v příběhu.</p>
-                    <p>Projekt vznikal v době před nástupem moderních AI nástrojů — veškerá struktura jednotlivých obrazovek, prolinkování i základní stylování byly napsány komplečně ručně.</p>
-
-                    <div class="project-slider" data-images="obrázky/klikaci-hra.png, obrázky/klikaci-hra-2.png">
+<p>Moje úplně první zkušenost s tvorbou webu vznikla ještě v dětství v podobě online „point-and-click“ adventury ovládané přes <strong>HTML obrázkové mapy (<code>&lt;map&gt;</code> a <code>&lt;area&gt;</code>)</strong> — kliknutím na konkrétní útvar v obraze (směrovky, lísteček či oči ve tmě) se hráč posouval dál.</p>
+                    <p>Projekt vznikal v době před moderními AI nástroji, takže veškerá struktura jednotlivých obrazovek, souřadnice klikacích zón, prolinkování scén i základní stylování byly napsány kompletně ručně.</p>
+                    <div class="project-slider"
+                        data-images="obrázky/hra.jpg, obrázky/rozcestnik.jpeg, obrázky/oci.gif, obrázky/hlavni.jpeg">
                         <button type="button" class="slider-btn slider-prev" aria-label="Předchozí obrázek">&lt;</button>
-                        <img src="obrázky/klikaci-hra.png" alt="Ukázka z dětské webové klikací hry">
+                        <img src="obrázky/hra.jpg" alt="Ukázka z dětské webové klikací hry">
                         <button type="button" class="slider-btn slider-next" aria-label="Další obrázek">&gt;</button>
-                        <span class="slider-counter">1 / 2</span>
+                        <span class="slider-counter">1 / 4</span>
                     </div>
                 </article>
             </div>
@@ -436,7 +496,7 @@
         <footer class="page-footer">
             <a href="projekt1.html">← PŘEDCHOZÍ PROJEKT (P01)</a>
             <span>ZPC PORTFOLIO / PROJEKT P02</span>
-            <a href="project03.html">DALŠÍ PROJEKT (P03) →</a>
+            <a href="projekt3.html">DALŠÍ PROJEKT (P03) →</a>
         </footer>
     </main>
 
@@ -495,9 +555,28 @@
             const nextBtn = slider.querySelector('.slider-next');
             let index = 0;
 
+            const fallbackExts = ['.png', '.jpg', '.jpeg', '.PNG', '.JPG', '.JPEG'];
+            let fallbackAttempt = 0;
+
+            imgEl.addEventListener('error', () => {
+                const currentSrc = images[index];
+                const baseName = currentSrc.replace(/\.[^.]+$/, '');
+                while (fallbackAttempt < fallbackExts.length) {
+                    const candidate = baseName + fallbackExts[fallbackAttempt++];
+                    if (candidate !== imgEl.getAttribute('src')) {
+                        imgEl.src = candidate;
+                        return;
+                    }
+                }
+            });
+
             const updateSlider = () => {
+                fallbackAttempt = 0;
                 imgEl.src = images[index];
                 if (counterEl) counterEl.textContent = `${index + 1} / ${images.length}`;
+                if (slider.classList.contains('scrollable-screen')) {
+                    slider.scrollTo({ top: 0, behavior: 'instant' });
+                }
             };
 
             if (images.length <= 1) {

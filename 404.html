@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ZPC Portfolio — Chyba 404: Stránka nenalezena.">
+    <title>404 | Stránka nenalezena — ZPC Portfolio</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700;800&family=Orbitron:wght@600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="ZPC-web3.css">
+    <link rel="stylesheet" href="projekt01.css">
+
+    <style>
+        .wip-page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .wip-header {
+            padding-top: 28px;
+        }
+
+        .wip-center {
+            flex: 1;
+            display: grid;
+            place-items: center;
+            padding: 40px 0;
+        }
+
+        .wip-window {
+            width: 100%;
+            max-width: 640px;
+            border: 1px solid var(--p01-orange);
+            background: linear-gradient(135deg, var(--p01-orange-soft), var(--p01-panel));
+            padding: 52px 34px 36px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Jemný, nerušivý scanner */
+        .wip-scan-line {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent 0%, var(--p01-orange) 50%, transparent 100%);
+            opacity: 0.35;
+            box-shadow: 0 0 8px 1px rgba(255, 121, 0, 0.22);
+            animation: wipScan 4.8s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+
+        @keyframes wipScan {
+            0% { top: 0%; }
+            100% { top: calc(100% - 1px); }
+        }
+
+        /* Plný oranžový rohový štítek se šikmým levým okrajem */
+        .wip-kicker {
+            position: absolute;
+            top: 0;
+            right: 0;
+            padding: 6px 16px 6px 26px;
+            background: var(--p01-orange);
+            color: #0b0704;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            clip-path: polygon(16px 0, 100% 0, 100% 100%, 0 100%);
+        }
+
+        body.light-theme .wip-kicker {
+            color: #ffffff;
+        }
+
+        /* Velký nápis ERROR 404 */
+        .error-big-code {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(3.6rem, 9vw, 5.4rem);
+            font-weight: 900;
+            line-height: 0.95;
+            letter-spacing: 0.06em;
+            color: var(--p01-orange);
+            margin: 0 0 10px;
+            text-shadow: 0 0 24px rgba(255, 121, 0, 0.22);
+        }
+
+        .wip-window h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.2rem, 2.8vw, 1.65rem);
+            line-height: 1.2;
+            letter-spacing: 0.04em;
+            margin: 0 0 14px;
+            color: var(--p01-text);
+        }
+
+        .wip-window p {
+            margin: 0 0 28px;
+            color: var(--p01-muted);
+            font-size: 0.9rem;
+            line-height: 1.8;
+        }
+
+        .wip-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .wip-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border: 1px solid var(--p01-orange);
+            background: var(--p01-orange-soft);
+            color: var(--p01-orange);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-decoration: none;
+            letter-spacing: 0.06em;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .wip-back-btn:hover {
+            background: var(--p01-orange);
+            color: var(--bg);
+        }
+
+        .wip-meta {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--p01-muted);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="grid-bg"></div>
+
+    <main class="container p01-container wip-page">
+        <header class="wip-header">
+            <div class="brand-row">
+                <a class="brand" href="index.html"><span class="brand-mark">//</span> ZPC <span>PORTFOLIO</span></a>
+                <button class="menu-trigger-btn" id="menu-trigger" aria-label="Otevřít systémové menu">
+                    <span class="dots-icon">⋮</span>
+                </button>
+            </div>
+        </header>
+
+        <section class="wip-center">
+            <div class="wip-window">
+                <div class="wip-scan-line"></div>
+                <span class="wip-kicker">ERROR 404 // NOT_FOUND</span>
+
+                <div class="error-big-code">404</div>
+                <h1>ERROR — STRÁNKA NENALEZENA</h1>
+                <p>Hledaná stránka buď ještě neexistuje, nepropojily se správně cesty, nebo je v adrese drobný překlep. Můžeš se vrátit zpět na hlavní stránku nebo si v menu vybrat jiný projekt.</p>
+
+                <div class="wip-actions">
+                    <a href="index.html" class="wip-back-btn">← ZPĚT NA HLAVNÍ STRÁNKU</a>
+                    <span class="wip-meta">ROUTE_STATUS // MISSING</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- BOČNÍ SYSTEM DRAWER (TŘI TEČKY) -->
+    <div class="drawer-backdrop" id="drawer-backdrop"></div>
+    <aside class="system-drawer" id="system-drawer" aria-label="Systémové ovládání">
+        <div class="drawer-header">
+            <span class="drawer-title">// SYSTEM_CONTROL_PANEL</span>
+            <button class="close-drawer-btn" id="close-drawer" aria-label="Zavřít menu">[ ✕ ]</button>
+        </div>
+
+        <div class="drawer-body">
+            <div class="drawer-section">
+                <div class="section-label">01 // HLAVNÍ STRÁNKY</div>
+                <nav class="drawer-nav">
+                    <a href="index.html" class="nav-item">&gt; 00_HOME</a>
+                    <a href="longboard.html" class="nav-item">&gt; 01_FINAL_PROJECT (ElBord)</a>
+                    <a href="about.html" class="nav-item">&gt; 02_ABOUT_PROFILE</a>
+                </nav>
+            </div>
+
+            <div class="drawer-section">
+                <div class="section-label">02 // MINIPROJEKTY (P01–P04)</div>
+                <nav class="drawer-nav">
+                    <a href="projekt1.html" class="nav-item">&gt; P01_3D_MODELOVANI</a>
+                    <a href="projekt2.html" class="nav-item">&gt; P02_WEBOVA_TVORBA</a>
+                    <a href="projekt3.html" class="nav-item">&gt; P03_MIKROKONTROLER</a>
+                    <a href="projekt4.html" class="nav-item">&gt; P04_LASER_A_VINYL</a>
+                </nav>
+            </div>
+
+            <div class="drawer-section">
+                <div class="section-label">03 // SYSTEM_SETTINGS</div>
+                <div class="setting-row">
+                    <span class="setting-title">UI_THEME</span>
+                    <div class="toggle-group" id="theme-toggle" role="group" aria-label="Přepínač tématu">
+                        <button class="toggle-btn active" data-theme="dark">DARK</button>
+                        <button class="toggle-btn" data-theme="light">LIGHT</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="drawer-footer">
+            STATUS: READY // LATENCY: 12ms
+        </div>
+    </aside>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

@@ -21,7 +21,7 @@
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
 
-    <!-- Specifické styly pouze pro Projekt 01 (3D prohlížeč, matematické vzorce, iterace kroužků, závěr) -->
+    <!-- Specifické styly pouze pro Projekt 01 (3D prohlížeč, galerie vrstev a kroužků, vzorce, iterace, závěr) -->
     <style>
         /* 3D plátno pro testovací těleso */
         .viewer-clean {
@@ -62,6 +62,99 @@
         body.light-theme #model-status {
             color: var(--p01-text);
             background: rgba(226, 235, 244, 0.9);
+        }
+
+        /* Dvousloupcová galerie vrstev ze sliceru pod vysvětlením odchylek */
+        .layers-gallery {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-top: 22px;
+            align-items: stretch;
+        }
+
+        /* Samostatný široký náhled sestavy s kroužky v sekci Iterační tisk kroužků */
+        .rings-showcase {
+            display: grid;
+            grid-template-columns: 1.4fr 0.6fr;
+            border: 1px solid var(--p01-line);
+            background: var(--p01-panel);
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 18px 0 22px;
+        }
+
+        .rings-showcase .gallery-img-wrap {
+            border-bottom: none;
+            border-right: 1px solid var(--p01-line);
+            background: #232c38;
+        }
+
+        .rings-showcase .gallery-caption {
+            justify-content: center;
+            padding: 24px 26px;
+        }
+
+        .gallery-card {
+            border: 1px solid var(--p01-line);
+            background: var(--p01-panel);
+            border-radius: 6px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Přirozená výška obrázků bez oříznutí spodní modré vrstvy */
+        .gallery-img-wrap {
+            width: 100%;
+            background: #9a9a9a;
+            border-bottom: 1px solid var(--p01-line);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gallery-img-wrap img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-card:hover .gallery-img-wrap img,
+        .rings-showcase:hover .gallery-img-wrap img {
+            transform: scale(1.02);
+        }
+
+        .gallery-caption {
+            padding: 16px 18px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .gallery-caption .tag {
+            color: var(--p01-orange);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+        }
+
+        .gallery-caption h3 {
+            color: var(--p01-text);
+            font-family: Orbitron, sans-serif;
+            font-size: 0.92rem;
+            margin: 0;
+        }
+
+        .gallery-caption p {
+            color: var(--p01-muted);
+            font-size: 0.8rem !important;
+            line-height: 1.65 !important;
+            margin: 0;
         }
 
         /* Matematické vzorce se zlomky */
@@ -228,7 +321,7 @@
             align-self: center;
         }
 
-        .correction-values>div {
+        .correction-values > div {
             display: flex;
             justify-content: space-between;
             gap: 12px;
@@ -236,7 +329,7 @@
             border-bottom: 1px solid var(--p01-line);
         }
 
-        .correction-values>div:last-child {
+        .correction-values > div:last-child {
             border-bottom: 0;
         }
 
@@ -252,8 +345,19 @@
             white-space: nowrap;
         }
 
-        @media (max-width: 650px) {
+        @media (max-width: 850px) {
+            .layers-gallery,
+            .rings-showcase {
+                grid-template-columns: 1fr;
+            }
 
+            .rings-showcase .gallery-img-wrap {
+                border-right: none;
+                border-bottom: 1px solid var(--p01-line);
+            }
+        }
+
+        @media (max-width: 650px) {
             .conclusion-columns,
             .recommendation {
                 grid-template-columns: 1fr;
@@ -278,8 +382,8 @@
                 <div class="project-heading-copy">
                     <div class="project-kicker"><span>P01 </span>/ 3D TISK</div>
                     <h1>3D MODELOVÁNÍ<br><em>FDM 3D TISK</em></h1>
-                    <p>Ověření rozměrové přesnosti vytištěného šestihranného čepu ve třech orientacích tisku, testování
-                        funkčního uložení kroužků a stanovení korekcí pro CAD.</p>
+                    <p>Ověření rozměrové přesnosti vytištěného šestihranného čepu ve třech orientacích tisku,
+                        testování funkčního uložení kroužků a stanovení korekcí pro CAD.</p>
                 </div>
                 <!-- ILUSTRAČNÍ OBRÁZEK 3D TISKU VPRAVO -->
                 <div class="header-illustration">
@@ -523,6 +627,34 @@
                     přesně do špičky. Měření přes protilehlé vrcholy proto vykazuje větší odchylku. Kontrola vzdálenosti
                     rovnoběžných stran a její přepočet ukázaly odchylky pouze −0,03 až +0,01 mm.</p>
             </aside>
+
+            <!-- UKÁZKA TISKOVÝCH VRSTEV ZE SLICERU -->
+            <div class="layers-gallery">
+                <article class="gallery-card">
+                    <div class="gallery-img-wrap">
+                        <img src="obrázky/vrstvy.jpg"
+                            alt="Náhled vygenerovaných tiskových vrstev a první vrstvy v PrusaSliceru">
+                    </div>
+                    <div class="gallery-caption">
+                        <span class="tag">SLICING // ORIENTACE VRSTEV</span>
+                        <h3>Generování tiskových drah</h3>
+                        <p>Náhled rozvrstvení modelu před tiskem. Modře je zvýrazněna vodorovná vrstva, pod kterou bude přilnutá podpora</p>
+                    </div>
+                </article>
+
+                <article class="gallery-card">
+                    <div class="gallery-img-wrap">
+                        <img src="obrázky/vrstvy-blizko.jpg"
+                            alt="Makro detail tiskových vrstev, schodkovitosti šikmého ramene a Z-švu">
+                    </div>
+                    <div class="gallery-caption">
+                        <span class="tag">MAKRO DETAIL // VRSTVY A ŠEV</span>
+                        <h3>Schodkovitost a Z-šev</h3>
+                        <p>Detail ukládání vrstev v místě napojení šikmého prutu 45° ke svislému — patrný je schodkový
+                            efekt (staircase) i linie Z-švu.</p>
+                    </div>
+                </article>
+            </div>
         </section>
 
         <section class="content-section" id="iterace">
@@ -534,6 +666,20 @@
             </div>
             <p class="section-lead">U každé orientace bylo vytištěno osm kroužků s různým rozměrem v CAD modelu. Po
                 vytištění se změřil skutečný vnitřní rozměr a zaznamenala se funkce uložení.</p>
+
+            <!-- UKÁZKA MODELU S NASAZENÝMI KROUŽKY -->
+            <article class="rings-showcase">
+                <div class="gallery-img-wrap">
+                    <img src="obrázky/trojnozka-krouzky.png"
+                        alt="CAD sestava testovací trojnožky s nasazenými třemi oranžovými kroužky">
+                </div>
+                <div class="gallery-caption">
+                    <span class="tag">CAD SESTAVA // TESTOVÁNÍ VŮLÍ</span>
+                    <h3>Testovací těleso s kroužky</h3>
+                    <p>Ukázka nasazení zkušebních kroužků na všechny tři orientace šestihranných prutů — svislý, šikmý
+                        pod úhlem 45° a vodorovný. Pro každou větev se ověřovala optimální vůle samostatně.</p>
+                </div>
+            </article>
 
             <details class="iteration-group" open>
                 <summary><span>
@@ -836,7 +982,7 @@
                 <div class="section-label">01 // HLAVNÍ STRÁNKY</div>
                 <nav class="drawer-nav">
                     <a href="index.html" class="nav-item">&gt; 00_HOME</a>
-                    <a href="longboard.html" class="nav-item">&gt; 01_FINAL_PROJECT (ElBord)</a>
+                    <a href="final-project.html" class="nav-item">&gt; 01_FINAL_PROJECT (ElBord)</a>
                     <a href="about.html" class="nav-item">&gt; 02_ABOUT_PROFILE</a>
                 </nav>
             </div>
@@ -844,10 +990,10 @@
             <div class="drawer-section">
                 <div class="section-label">02 // MINIPROJEKTY (P01–P04)</div>
                 <nav class="drawer-nav">
-                    <a href="projekt1.html" class="nav-item active">&gt; P01_3D_MODELOVANI</a>
-                    <a href="projekt2.html" class="nav-item">&gt; P02_WEBOVA_TVORBA</a>
-                    <a href="projekt3.html" class="nav-item">&gt; P03_MIKROKONTROLER</a>
-                    <a href="projekt4.html" class="nav-item">&gt; P04_LASER_A_VINYL</a>
+                    <a href="projekt.html" class="nav-item active">&gt; P01_3D_MODELOVANI</a>
+                    <a href="project02.html" class="nav-item">&gt; P02_WEBOVA_TVORBA</a>
+                    <a href="project03.html" class="nav-item">&gt; P03_MIKROKONTROLER</a>
+                    <a href="projectk04.html" class="nav-item">&gt; P04_LASER_A_VINYL</a>
                 </nav>
             </div>
 

@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ZPC Portfolio — O mně: Profil autorky a interaktivní ověření přístupu.">
+    <title>O mně | User Profile — ZPC Portfolio</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700;800&family=Orbitron:wght@600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="ZPC-web3.css">
+    <link rel="stylesheet" href="projekt01.css">
+    <link rel="stylesheet" href="about.css">
+</head>
+
+<body>
+    <div class="grid-bg"></div>
+
+    <main class="container p01-container">
+        <!-- Hlavička ve stylu projektových stránek, bez šikmého menu -->
+        <header class="project-header">
+            <div class="brand-row">
+                <a class="brand" href="index.html"><span class="brand-mark">//</span> ZPC <span>PORTFOLIO</span></a>
+                <div class="header-right-actions">
+                    <a href="index.html" class="back-home-link">← HLAVNÍ STRÁNKA</a>
+                    <button class="menu-trigger-btn" id="menu-trigger" aria-label="Otevřít systémové menu">
+                        <span class="dots-icon">⋮</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="project-heading">
+                <div class="project-heading-copy">
+                    <div class="project-kicker"><span>02 </span>/ USER_PROFILE</div>
+                    <h1>O MNĚ<br><em>PROFIL &amp; ZÁJMY</em></h1>
+                    <p>Osobní složka autorky portfolia. Pro zobrazení jednotlivých částí profilu splň krátké symbolické ověření v každém bloku.</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- 01: FOTKA (LASER + BLUDIŠTĚ) VEDLE POPISU (HLEDÁNÍ MIMONĚ) -->
+        <section class="intro-grid about-top-split">
+            <!-- LEVÝ SLOUPEC: FOTKA -->
+            <div class="security-slot" id="slot-photo">
+                <div class="slot-header">
+                    <span class="section-label"><span>01</span> / IDENTITA &amp; FOTOGRAFIE</span>
+                    <span class="slot-status" id="status-photo">LOCKED</span>
+                </div>
+
+                <!-- Fáze 1: Zamčený rámeček s vertikálním paprskem -->
+                <div class="access-denied-box" id="denied-photo" role="button" tabindex="0" aria-label="Klikni pro spuštění ověření identity">
+                    <div class="scan-beam-vertical"></div>
+                    <div class="denied-content">
+                        <span class="denied-code">[ ! ]</span>
+                        <strong>ACCESS_DENIED</strong>
+                        <small>KLIKNI PRO SPUŠTĚNÍ TRASY</small>
+                    </div>
+                </div>
+
+                <!-- Fáze 2: Symbolické bludiště -->
+                <div class="mini-challenge-box" id="game-photo" style="display: none;">
+                    <p class="mini-hint">Doveď bod z <strong>IN</strong> do <strong>OK</strong> (myší nebo šipkami):</p>
+                    <canvas id="maze-canvas" width="360" height="230"></canvas>
+                    <div class="mini-bar">
+                        <button type="button" class="mini-btn" id="maze-reset">RESET</button>
+                        <button type="button" class="bypass-link" data-unlock="photo">[ BYPASS ]</button>
+                    </div>
+                </div>
+
+                <!-- Fáze 3: Odemčená fotka -->
+                <div class="revealed-photo-box" id="unlocked-photo" style="display: none;">
+                    <img src="obrázky/profil.jpg" alt="Markéta Tišnovská — profilová fotografie"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="photo-fallback">
+                        <span>MARKÉTA TIŠNOVSKÁ</span>
+                        <small>obrázky/profil.jpg</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PRAVÝ SLOUPEC: POPIS (HLEDÁNÍ MIMONĚ) -->
+            <div class="security-slot" id="slot-bio">
+                <div class="slot-header">
+                    <span class="section-label"><span>02</span> / OSOBNÍ PROFIL</span>
+                    <span class="slot-status" id="status-bio">LOCKED</span>
+                </div>
+
+                <!-- Fáze 1: Obrázek se schovaným Mimoněm -->
+                <div class="mini-challenge-box" id="game-bio">
+                    <p class="mini-hint">Vizuální test: najdi v dílně schovaného <strong>Mimoně</strong> a klikni na něj.</p>
+                    <div class="minion-scene" id="minion-scene" aria-label="Najdi Mimoně v obrázku">
+                        <svg viewBox="0 0 460 250" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Pozadí dílny / mřížka -->
+                            <rect width="460" height="250" fill="#110c08"/>
+                            <g stroke="#2a1d14" stroke-width="1">
+                                <line x1="0" y1="50" x2="460" y2="50"/>
+                                <line x1="0" y1="100" x2="460" y2="100"/>
+                                <line x1="0" y1="150" x2="460" y2="150"/>
+                                <line x1="0" y1="200" x2="460" y2="200"/>
+                                <line x1="92" y1="0" x2="92" y2="250"/>
+                                <line x1="184" y1="0" x2="184" y2="250"/>
+                                <line x1="276" y1="0" x2="276" y2="250"/>
+                                <line x1="368" y1="0" x2="368" y2="250"/>
+                            </g>
+
+                            <!-- Dekorativní technické objekty (návnady) -->
+                            <!-- 3D tiskárna vlevo -->
+                            <rect x="28" y="45" width="84" height="105" rx="4" fill="none" stroke="#ff7900" stroke-width="2" opacity="0.55"/>
+                            <line x1="28" y1="75" x2="112" y2="75" stroke="#ff7900" stroke-width="2" opacity="0.55"/>
+                            <polygon points="70,75 62,92 78,92" fill="#ff7900" opacity="0.6"/>
+                            <rect x="46" y="122" width="48" height="20" fill="#ff7900" opacity="0.25"/>
+
+                            <!-- Ozubené kolo nahoře uprostřed -->
+                            <circle cx="215" cy="65" r="24" fill="none" stroke="#ff7900" stroke-width="2" stroke-dasharray="6 4" opacity="0.5"/>
+                            <circle cx="215" cy="65" r="9" fill="none" stroke="#ff7900" stroke-width="2" opacity="0.5"/>
+
+                            <!-- Osciloskop / monitor vpravo nahoře -->
+                            <rect x="325" y="34" width="102" height="68" rx="4" fill="#1a120c" stroke="#ff7900" stroke-width="2" opacity="0.6"/>
+                            <polyline points="335,68 352,68 360,48 372,86 382,58 392,68 416,68" fill="none" stroke="#ff7900" stroke-width="2" opacity="0.7"/>
+
+                            <!-- Longboard dole vlevo -->
+                            <rect x="36" y="185" width="150" height="24" rx="12" fill="#1d140d" stroke="#ff7900" stroke-width="2" opacity="0.65"/>
+                            <circle cx="62" cy="213" r="8" fill="#ff7900" opacity="0.55"/>
+                            <circle cx="160" cy="213" r="8" fill="#ff7900" opacity="0.55"/>
+
+                            <!-- Páječka / součástky dole uprostřed -->
+                            <rect x="220" y="160" width="66" height="52" rx="4" fill="#1a120c" stroke="#ff7900" stroke-width="1.5" opacity="0.55"/>
+                            <circle cx="238" cy="180" r="5" fill="#ff7900" opacity="0.5"/>
+                            <circle cx="268" cy="180" r="5" fill="#ff7900" opacity="0.5"/>
+                            <line x1="236" y1="198" x2="270" y2="198" stroke="#ff7900" stroke-width="2" opacity="0.5"/>
+
+                            <!-- Schovaný MIMOŇ (vpravo dole za krabicí) -->
+                            <g id="hidden-minion" class="minion-target" transform="translate(358, 146)">
+                                <!-- Tělo -->
+                                <rect x="0" y="0" width="34" height="58" rx="17" fill="#facc15"/>
+                                <!-- Modré lacláče -->
+                                <path d="M0,34 H34 V43 A17,17 0 0,1 0,43 Z" fill="#2563eb"/>
+                                <rect x="8" y="29" width="18" height="10" fill="#2563eb"/>
+                                <line x1="3" y1="27" x2="10" y2="32" stroke="#2563eb" stroke-width="3"/>
+                                <line x1="31" y1="27" x2="24" y2="32" stroke="#2563eb" stroke-width="3"/>
+                                <!-- Pásek od brýlí -->
+                                <rect x="0" y="13" width="34" height="4" fill="#1f2937"/>
+                                <!-- Brýle a oko -->
+                                <circle cx="17" cy="15" r="8" fill="#9ca3af" stroke="#374151" stroke-width="2"/>
+                                <circle cx="17" cy="15" r="5" fill="#ffffff"/>
+                                <circle cx="18" cy="15" r="2.2" fill="#451a03"/>
+                                <!-- Úsměv -->
+                                <path d="M12,24 Q17,28 22,24" fill="none" stroke="#1f2937" stroke-width="1.5" stroke-linecap="round"/>
+                                <!-- Vlásky -->
+                                <line x1="14" y1="0" x2="12" y2="-5" stroke="#1f2937" stroke-width="1.5"/>
+                                <line x1="17" y1="0" x2="17" y2="-6" stroke="#1f2937" stroke-width="1.5"/>
+                                <line x1="20" y1="0" x2="22" y2="-5" stroke="#1f2937" stroke-width="1.5"/>
+                            </g>
+
+                            <!-- Překryvný technický box částečně kryjící Mimoně -->
+                            <rect x="342" y="186" width="68" height="32" rx="3" fill="#18110b" stroke="#ff7900" stroke-width="1.5"/>
+                            <text x="376" y="205" fill="#ff7900" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">BOX_04</text>
+                        </svg>
+                    </div>
+                    <div class="mini-bar">
+                        <span class="mini-status-note" id="minion-note">Tip: podívej se vpravo dole kolem BOX_04</span>
+                        <button type="button" class="bypass-link" data-unlock="bio">[ BYPASS ]</button>
+                    </div>
+                </div>
+
+                <!-- Fáze 2: Odemčený textový popis -->
+                <div class="intro-text revealed-bio-box" id="unlocked-bio" style="display: none;">
+                    <h2>Markéta Tišnovská</h2>
+                    <p>Jsem studentka se zájmem o propojení technické konstrukce, digitální fabrikace a webového designu. Baví mě navrhovat věci od prvního náčrtu v CADu až po fyzický výrobek nebo funkční aplikaci v prohlížeči.</p>
+                    <p>V rámci předmětu <em>Jak vytvořit (téměř) cokoliv</em> stavím elektrický longboard <strong>ElBord</strong> a mimo školu působím jako designérka a správkyně webu studentského spolku <strong>Načase z.s.</strong></p>
+
+                    <div class="table-scroll">
+                        <table>
+                            <tbody>
+                                <tr>
+                                    <th>Zaměření</th>
+                                    <td>CAD, 3D tisk, CO₂ laser, mikrokontroléry, frontend</td>
+                                </tr>
+                                <tr>
+                                    <th>Hlavní projekt</th>
+                                    <td>Electro Longboard (ElBord)</td>
+                                </tr>
+                                <tr>
+                                    <th>Mimoškolní činnost</th>
+                                    <td>Web design &amp; správa — spolek Načase z.s.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 02: ZÁJMY A OBLASTI (SYMBOLICKÉ MINY 4x4) -->
+        <section class="content-section" id="zajmy">
+            <div class="section-title-row">
+                <div>
+                    <div class="section-label"><span>03</span> / ZÁJMY A DOVEDNOSTI</div>
+                    <h2>Čemu se věnuji</h2>
+                </div>
+                <span class="slot-status" id="status-mines">LOCKED</span>
+            </div>
+
+            <!-- Fáze 1: Minihra Miny 4x4 -->
+            <div class="mines-panel" id="game-mines">
+                <div class="mines-info">
+                    <p>Symbolické minové pole (<strong>4×4</strong>, pouze <strong>3 miny</strong>): odkryj alespoň <strong>5 bezpečných políček</strong> (pravým tlačítkem lze označit vlajku) pro odemčení přehledu zájmů.</p>
+                    <div class="mines-stats">
+                        <span>ODKRYTO: <strong id="mines-safe-count">0</strong> / 5</span>
+                        <span>MINY: <strong>3</strong></span>
+                    </div>
+                    <div class="mini-bar">
+                        <button type="button" class="mini-btn" id="mines-reset">NOVÁ HRA</button>
+                        <button type="button" class="bypass-link" data-unlock="mines">[ BYPASS ]</button>
+                    </div>
+                </div>
+
+                <div class="mines-board" id="mines-board" aria-label="Minové pole 4 krát 4"></div>
+            </div>
+
+            <!-- Fáze 2: Odemčené karty zájmů -->
+            <div class="result-pair" id="unlocked-mines" style="display: none;">
+                <article class="result-card">
+                    <div class="section-label"><span>HARDWARE &amp; VÝROBA</span></div>
+                    <h3>Digitální fabrikace &amp; ElBord</h3>
+                    <p>Návrh přesných 3D dílů v CAD softwaru, ladění tisku z PETG a PLA, řezání i gravírování na CO₂ laseru a stavba vlastního elektrického longboardu od mechaniky po elektroniku.</p>
+                </article>
+
+                <article class="result-card">
+                    <div class="section-label"><span>SOFTWARE &amp; DESIGN</span></div>
+                    <h3>Webová tvorba &amp; studijní nástroje</h3>
+                    <p>Tvorba přehledných webů v čistém HTML, CSS a JavaScriptu, vývoj vlastních interaktivních flashkaret pro učení vzorečků a dlouhodobá správa webu spolku Načase z.s.</p>
+                </article>
+            </div>
+        </section>
+
+        <footer class="page-footer">
+            <a href="index.html">← ZPĚT NA HLAVNÍ STRÁNKU</a>
+            <span>ZPC PORTFOLIO / O MNĚ</span>
+            <a href="longboard.html">FINÁLNÍ PROJEKT (01) →</a>
+        </footer>
+    </main>
+
+    <!-- BOČNÍ SYSTEM DRAWER (TŘI TEČKY) -->
+    <div class="drawer-backdrop" id="drawer-backdrop"></div>
+    <aside class="system-drawer" id="system-drawer" aria-label="Systémové ovládání">
+        <div class="drawer-header">
+            <span class="drawer-title">// SYSTEM_CONTROL_PANEL</span>
+            <button class="close-drawer-btn" id="close-drawer" aria-label="Zavřít menu">[ ✕ ]</button>
+        </div>
+
+        <div class="drawer-body">
+            <div class="drawer-section">
+                <div class="section-label">01 // HLAVNÍ STRÁNKY</div>
+                <nav class="drawer-nav">
+                    <a href="index.html" class="nav-item">&gt; 00_HOME</a>
+                    <a href="longboard.html" class="nav-item">&gt; 01_FINAL_PROJECT (ElBord)</a>
+                    <a href="about.html" class="nav-item active">&gt; 02_ABOUT_PROFILE</a>
+                </nav>
+            </div>
+
+            <div class="drawer-section">
+                <div class="section-label">02 // MINIPROJEKTY (P01–P04)</div>
+                <nav class="drawer-nav">
+                    <a href="projekt1.html" class="nav-item">&gt; P01_3D_MODELOVANI</a>
+                    <a href="projekt2.html" class="nav-item">&gt; P02_WEBOVA_TVORBA</a>
+                    <a href="projekt3.html" class="nav-item">&gt; P03_MIKROKONTROLER</a>
+                    <a href="projekt4.html" class="nav-item">&gt; P04_LASER_A_VINYL</a>
+                </nav>
+            </div>
+
+            <div class="drawer-section">
+                <div class="section-label">03 // SYSTEM_SETTINGS</div>
+                <div class="setting-row">
+                    <span class="setting-title">UI_THEME</span>
+                    <div class="toggle-group" id="theme-toggle" role="group" aria-label="Přepínač tématu">
+                        <button class="toggle-btn active" data-theme="dark">DARK</button>
+                        <button class="toggle-btn" data-theme="light">LIGHT</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="drawer-footer">
+            STATUS: READY // LATENCY: 12ms
+        </div>
+    </aside>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const state = { photo: false, bio: false, mines: false };
+
+            const unlock = (key) => {
+                if (state[key]) return;
+                state[key] = true;
+
+                const status = document.getElementById(`status-${key}`);
+                if (status) {
+                    status.textContent = 'UNLOCKED';
+                    status.classList.add('is-unlocked');
+                }
+
+                if (key === 'photo') {
+                    document.getElementById('denied-photo').style.display = 'none';
+                    document.getElementById('game-photo').style.display = 'none';
+                    document.getElementById('unlocked-photo').style.display = 'block';
+                } else if (key === 'bio') {
+                    document.getElementById('game-bio').style.display = 'none';
+                    document.getElementById('unlocked-bio').style.display = 'block';
+                } else if (key === 'mines') {
+                    document.getElementById('game-mines').style.display = 'none';
+                    document.getElementById('unlocked-mines').style.display = 'grid';
+                }
+            };
+
+            document.querySelectorAll('.bypass-link').forEach(btn => {
+                btn.addEventListener('click', () => unlock(btn.dataset.unlock));
+            });
+
+            /* =========================================
+               1. ACCESS_DENIED -> SYMBOLICKÉ BLUDIŠTĚ
+            ========================================= */
+            const deniedBox = document.getElementById('denied-photo');
+            const gamePhotoBox = document.getElementById('game-photo');
+            let mazeStarted = false;
+
+            const openMaze = () => {
+                if (state.photo || mazeStarted) return;
+                mazeStarted = true;
+                deniedBox.style.display = 'none';
+                gamePhotoBox.style.display = 'block';
+                drawMaze();
+            };
+
+            deniedBox.addEventListener('click', openMaze);
+            deniedBox.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openMaze();
+                }
+            });
+
+            const canvas = document.getElementById('maze-canvas');
+            const ctx = canvas.getContext('2d');
+
+            // Jednoduché, přehledné bludiště (1 = zeď, 0 = cesta, 2 = start, 3 = cíl)
+            const mazeMap = [
+                [1,1,1,1,1,1,1,1,1,1],
+                [1,2,0,0,1,0,0,0,0,1],
+                [1,1,1,0,1,0,1,1,0,1],
+                [1,0,0,0,0,0,1,0,0,1],
+                [1,0,1,1,1,1,1,0,1,1],
+                [1,0,0,0,0,0,0,0,3,1],
+                [1,1,1,1,1,1,1,1,1,1]
+            ];
+
+            const cols = mazeMap[0].length;
+            const rows = mazeMap.length;
+            const cw = canvas.width / cols;
+            const ch = canvas.height / rows;
+            let dot = { x: 1.5 * cw, y: 1.5 * ch, r: 7 };
+            let dragging = false;
+
+            const resetMaze = () => {
+                dot.x = 1.5 * cw;
+                dot.y = 1.5 * ch;
+                dragging = false;
+            };
+
+            const drawMaze = () => {
+                if (!mazeStarted || state.photo) return;
+                const isLight = document.body.classList.contains('light-theme');
+                const accent = isLight ? '#0066cc' : '#ff7900';
+
+                ctx.fillStyle = isLight ? '#dce6f1' : '#0d0906';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const cell = mazeMap[r][c];
+                        const x = c * cw;
+                        const y = r * ch;
+
+                        if (cell === 1) {
+                            ctx.fillStyle = isLight ? '#b4c6da' : '#251a12';
+                            ctx.fillRect(x + 1, y + 1, cw - 2, ch - 2);
+                        } else if (cell === 2) {
+                            ctx.fillStyle = 'rgba(255, 121, 0, 0.18)';
+                            ctx.fillRect(x, y, cw, ch);
+                            ctx.fillStyle = accent;
+                            ctx.font = 'bold 9px "JetBrains Mono", monospace';
+                            ctx.textAlign = 'center';
+                            ctx.fillText('IN', x + cw / 2, y + ch / 2 + 3);
+                        } else if (cell === 3) {
+                            ctx.fillStyle = 'rgba(34, 197, 94, 0.25)';
+                            ctx.fillRect(x, y, cw, ch);
+                            ctx.fillStyle = '#22c55e';
+                            ctx.font = 'bold 9px "JetBrains Mono", monospace';
+                            ctx.textAlign = 'center';
+                            ctx.fillText('OK', x + cw / 2, y + ch / 2 + 3);
+                        }
+                    }
+                }
+
+                ctx.beginPath();
+                ctx.arc(dot.x, dot.y, dot.r, 0, Math.PI * 2);
+                ctx.fillStyle = accent;
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#ffffff';
+                ctx.stroke();
+
+                requestAnimationFrame(drawMaze);
+            };
+
+            const moveDot = (nx, ny) => {
+                const pts = [
+                    [-dot.r + 2, -dot.r + 2],
+                    [dot.r - 2, -dot.r + 2],
+                    [-dot.r + 2, dot.r - 2],
+                    [dot.r - 2, dot.r - 2]
+                ];
+
+                for (const [ox, oy] of pts) {
+                    const c = Math.floor((nx + ox) / cw);
+                    const r = Math.floor((ny + oy) / ch);
+                    if (r < 0 || r >= rows || c < 0 || c >= cols || mazeMap[r][c] === 1) {
+                        resetMaze();
+                        return;
+                    }
+                    if (mazeMap[r][c] === 3) {
+                        unlock('photo');
+                        return;
+                    }
+                }
+                dot.x = nx;
+                dot.y = ny;
+            };
+
+            const getPos = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const cx = e.touches ? e.touches[0].clientX : e.clientX;
+                const cy = e.touches ? e.touches[0].clientY : e.clientY;
+                return {
+                    x: (cx - rect.left) * (canvas.width / rect.width),
+                    y: (cy - rect.top) * (canvas.height / rect.height)
+                };
+            };
+
+            canvas.addEventListener('mousedown', (e) => {
+                const p = getPos(e);
+                if (Math.hypot(p.x - dot.x, p.y - dot.y) < 24) dragging = true;
+            });
+            window.addEventListener('mouseup', () => { dragging = false; });
+            canvas.addEventListener('mousemove', (e) => {
+                if (dragging) {
+                    const p = getPos(e);
+                    moveDot(p.x, p.y);
+                }
+            });
+
+            canvas.addEventListener('touchstart', (e) => {
+                const p = getPos(e);
+                if (Math.hypot(p.x - dot.x, p.y - dot.y) < 30) {
+                    dragging = true;
+                    e.preventDefault();
+                }
+            }, { passive: false });
+            canvas.addEventListener('touchmove', (e) => {
+                if (!dragging) return;
+                e.preventDefault();
+                const p = getPos(e);
+                moveDot(p.x, p.y);
+            }, { passive: false });
+
+            window.addEventListener('keydown', (e) => {
+                if (!mazeStarted || state.photo) return;
+                const step = 8;
+                if (['ArrowUp', 'w', 'W'].includes(e.key)) { e.preventDefault(); moveDot(dot.x, dot.y - step); }
+                if (['ArrowDown', 's', 'S'].includes(e.key)) { e.preventDefault(); moveDot(dot.x, dot.y + step); }
+                if (['ArrowLeft', 'a', 'A'].includes(e.key)) { e.preventDefault(); moveDot(dot.x - step, dot.y); }
+                if (['ArrowRight', 'd', 'D'].includes(e.key)) { e.preventDefault(); moveDot(dot.x + step, dot.y); }
+            });
+
+            document.getElementById('maze-reset').addEventListener('click', resetMaze);
+
+            /* =========================================
+               2. HLEDÁNÍ MIMONĚ -> OSOBNÍ POPIS
+            ========================================= */
+            document.getElementById('hidden-minion').addEventListener('click', (e) => {
+                e.stopPropagation();
+                unlock('bio');
+            });
+
+            /* =========================================
+               3. SYMBOLICKÉ MINY 4x4 (3 MINY, STAČÍ 5 POLÍČEK)
+            ========================================= */
+            const boardEl = document.getElementById('mines-board');
+            const safeCountEl = document.getElementById('mines-safe-count');
+            const SIZE = 4;
+            const MINES_TOTAL = 3;
+            const TARGET_SAFE = 5;
+            let cells = [];
+            let safeRevealed = 0;
+            let gameOver = false;
+
+            const initMines = () => {
+                boardEl.innerHTML = '';
+                cells = [];
+                safeRevealed = 0;
+                gameOver = false;
+                safeCountEl.textContent = '0';
+
+                const mineIndices = new Set();
+                while (mineIndices.size < MINES_TOTAL) {
+                    mineIndices.add(Math.floor(Math.random() * SIZE * SIZE));
+                }
+
+                for (let i = 0; i < SIZE * SIZE; i++) {
+                    const el = document.createElement('button');
+                    el.type = 'button';
+                    el.className = 'mine-cell';
+                    const cellObj = {
+                        index: i,
+                        isMine: mineIndices.has(i),
+                        revealed: false,
+                        flagged: false,
+                        count: 0,
+                        el
+                    };
+                    cells.push(cellObj);
+                    boardEl.appendChild(el);
+                }
+
+                // Spočítat sousední miny
+                cells.forEach(c => {
+                    if (c.isMine) return;
+                    const r = Math.floor(c.index / SIZE);
+                    const col = c.index % SIZE;
+                    let count = 0;
+                    for (let dr = -1; dr <= 1; dr++) {
+                        for (let dc = -1; dc <= 1; dc++) {
+                            const nr = r + dr;
+                            const nc = col + dc;
+                            if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) {
+                                if (cells[nr * SIZE + nc].isMine) count++;
+                            }
+                        }
+                    }
+                    c.count = count;
+                });
+
+                const revealCell = (c) => {
+                    if (c.revealed || c.flagged || gameOver) return;
+                    c.revealed = true;
+                    c.el.classList.add('revealed');
+
+                    if (c.isMine) {
+                        c.el.textContent = '✹';
+                        c.el.classList.add('is-mine');
+                        gameOver = true;
+                        setTimeout(initMines, 650);
+                        return;
+                    }
+
+                    safeRevealed++;
+                    safeCountEl.textContent = String(safeRevealed);
+                    if (c.count > 0) c.el.textContent = String(c.count);
+
+                    if (safeRevealed >= TARGET_SAFE) {
+                        setTimeout(() => unlock('mines'), 220);
+                        return;
+                    }
+
+                    // Automaticky odkrýt prázdné okolí
+                    if (c.count === 0) {
+                        const r = Math.floor(c.index / SIZE);
+                        const col = c.index % SIZE;
+                        for (let dr = -1; dr <= 1; dr++) {
+                            for (let dc = -1; dc <= 1; dc++) {
+                                const nr = r + dr;
+                                const nc = col + dc;
+                                if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) {
+                                    revealCell(cells[nr * SIZE + nc]);
+                                }
+                            }
+                        }
+                    }
+                };
+
+                cells.forEach(c => {
+                    c.el.addEventListener('click', () => revealCell(c));
+                    c.el.addEventListener('contextmenu', (e) => {
+                        e.preventDefault();
+                        if (c.revealed || gameOver) return;
+                        c.flagged = !c.flagged;
+                        c.el.textContent = c.flagged ? '⚑' : '';
+                        c.el.classList.toggle('flagged', c.flagged);
+                    });
+                });
+            };
+
+            document.getElementById('mines-reset').addEventListener('click', initMines);
+            initMines();
+        });
+    </script>
+</body>
+
+</html>
