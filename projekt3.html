@@ -8,6 +8,9 @@
         content="ZPC Portfolio — P03: Řízení krokového motoru pomocí Arduino Uno, budiče A4988, potenciometru a LED indikace.">
     <title>P03 | Mikrokontrolér — ZPC Portfolio</title>
 
+    <!-- Ikona (logo ELB) v záložce prohlížeče -->
+    <link rel="icon" type="image/svg+xml" href="obrázky/logo.svg">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -34,25 +37,21 @@
             margin: 0 0 18px;
         }
 
-        /* Rozšíření 2. sloupce tabulky, aby se hodnoty i se značkou vešly na jeden řádek */
+        /* Rozložení dvousloupcové tabulky součástek */
         .table-scroll table {
             width: 100%;
+            min-width: 560px;
         }
 
         .table-scroll th:nth-child(1),
         .table-scroll td:nth-child(1) {
-            width: 17%;
+            width: 34%;
+            white-space: nowrap;
         }
 
         .table-scroll th:nth-child(2),
         .table-scroll td:nth-child(2) {
-            width: 28%;
-            white-space: nowrap;
-        }
-
-        .table-scroll th:nth-child(3),
-        .table-scroll td:nth-child(3) {
-            width: 55%;
+            width: 66%;
         }
 
         /* Informační boxy pro technické poznámky */
@@ -350,41 +349,34 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>Komponenta</th>
-                            <th>Typ / Specifikace</th>
+                            <th>Součástka</th>
                             <th>Zapojení a funkce v obvodu</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
-                            <td>Mikrokontrolér</td>
                             <td>Arduino Uno (ATmega328P)</td>
                             <td>Napájeno přes USB; čte vstup z potenciometru, řídí budič i LED diody a každou sekundu odesílá data přes USB do počítače.</td>
                         </tr>
                         <tr>
-                            <td>Budič motoru</td>
                             <td>Driver A4988 + chladič</td>
                             <td>Logika na 5 V (<code>VDD</code>), piny <code>STEP</code> (pin 3) a <code>DIR</code> (pin 4); propojeny piny <code>SLEEP</code> a <code>RESET</code>.</td>
                         </tr>
                         <tr>
-                            <td>Akční člen</td>
                             <td>Krokový motor NEMA 17</td>
                             <td>Bipolární motor (200 kroků / otáčku) připojený 4 vodiči na výstupy cívek <code>1A, 1B, 2A, 2B</code>.</td>
                         </tr>
                         <tr>
-                            <td>Ovládací prvek</td>
                             <td>Potenciometr 10 kΩ</td>
                             <td>Krajní vývody na <code>5V</code> a <code>GND</code>, střední jezdec připojen na analogový vstup <code>A0</code>.</td>
                         </tr>
                         <tr>
-                            <td>Indikace</td>
                             <td>4× LED dioda + 4× rezistor 220 Ω</td>
                             <td>Zapojeny s aktivní <code>LOW</code> logikou na digitální piny <code>8, 7, 6, 5</code> (společná anoda na <code>5V</code> přes rezistory).</td>
                         </tr>
                         <tr>
-                            <td>Ochrana napájení</td>
-                            <td>Elektrolytický kondenzátor 100 µF</td>
-                            <td>Připojen paralelně na silové napájení motoru (<code>VMOT</code> a <code>GND</code>, zdroj 12 V).</td>
+                            <td>Kondenzátor 100 µF</td>
+                            <td>Elektrolytický kondenzátor připojený paralelně na silové napájení motoru (<code>VMOT</code> a <code>GND</code>, zdroj 12 V).</td>
                         </tr>
                     </tbody>
                 </table>
@@ -437,7 +429,7 @@
         <section class="content-section" id="program">
             <div class="section-title-row">
                 <div>
-                    <div class="section-label"><span>03</span> / PROGRAM (ARDUINO C++)</div>
+                    <div class="section-label"><span>03</span> / PROGRAM (ARDUINO IDE - C++)</div>
                     <h2>Program a princip fungování</h2>
                 </div>
             </div>
