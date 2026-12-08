@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
-        content="ZPC Portfolio — P03: Řízení krokového motoru pomocí Arduina a indikace rychlosti LED diodami.">
+        content="ZPC Portfolio — P03: Řízení krokového motoru pomocí Arduino Uno, budiče A4988, potenciometru a LED indikace.">
     <title>P03 | Mikrokontrolér — ZPC Portfolio</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,6 +18,14 @@
     <link rel="stylesheet" href="projekt01.css">
 
     <style>
+        .header-illustration {
+            flex: 0 0 320px !important;
+        }
+
+        .header-illustration img {
+            max-width: 300px !important;
+        }
+
         .section-lead-full {
             max-width: 100%;
             color: var(--p01-muted);
@@ -26,81 +34,180 @@
             margin: 0 0 18px;
         }
 
-        /* Rámeček pro schéma zapojení z Tinkercadu — tlumený modro-šedý podklad */
-        .schema-viewer {
-            position: relative;
+        /* Rozšíření 2. sloupce tabulky, aby se hodnoty i se značkou vešly na jeden řádek */
+        .table-scroll table {
             width: 100%;
-            background: #f4f5f6;
+        }
+
+        .table-scroll th:nth-child(1),
+        .table-scroll td:nth-child(1) {
+            width: 17%;
+        }
+
+        .table-scroll th:nth-child(2),
+        .table-scroll td:nth-child(2) {
+            width: 28%;
+            white-space: nowrap;
+        }
+
+        .table-scroll th:nth-child(3),
+        .table-scroll td:nth-child(3) {
+            width: 55%;
+        }
+
+        /* Informační boxy pro technické poznámky */
+        .tech-note-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 18px;
+        }
+
+        .tech-note-card {
+            padding: 18px 20px;
             border: 1px solid var(--p01-line);
-            border-radius: 6px;
-            overflow: hidden;
-            margin-top: 14px;
-            padding: 16px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            background: var(--p01-panel);
         }
 
-        .schema-viewer img {
-            width: 100%;
-            max-height: 540px;
-            object-fit: contain;
-            display: block;
-            border-radius: 4px;
+        .tech-note-card h3 {
+            color: var(--p01-text);
+            font-family: Orbitron, sans-serif;
+            font-size: 0.9rem;
+            margin: 6px 0 8px;
         }
 
-        /* Rámeček pro videodokumentaci */
-        .video-wrapper {
-            position: relative;
+        .tech-note-card p {
+            color: var(--p01-muted);
+            font-size: 0.79rem;
+            line-height: 1.75;
+            margin: 0;
+        }
+
+        .tech-note-card code {
+            color: var(--p01-orange);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.77rem;
+        }
+
+        /* Náhled schématu zapojení a videa */
+        .schema-card {
+            margin-top: 20px;
+            padding: 20px;
+            border: 1px solid var(--p01-line);
+            background: var(--p01-panel);
+        }
+
+        .schema-card h3 {
+            color: var(--p01-text);
+            font-family: Orbitron, sans-serif;
+            font-size: 0.95rem;
+            margin: 6px 0 8px;
+        }
+
+        .schema-card p {
+            color: var(--p01-muted);
+            font-size: 0.82rem;
+            line-height: 1.75;
+            margin: 0 0 14px;
+        }
+
+        /* Schéma bez ořezu v plné původní velikosti / poměru stran */
+        .schema-frame {
             width: 100%;
-            max-width: 820px;
-            aspect-ratio: 16 / 9;
             background: #0d0906;
             border: 1px solid var(--p01-line);
             border-radius: 6px;
             overflow: hidden;
-            margin: 18px auto 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
-        body.light-theme .video-wrapper {
+        body.light-theme .schema-frame {
             background: #dce6f1;
         }
 
-        .video-wrapper video {
+        .schema-frame img {
             width: 100%;
-            height: 100%;
-            object-fit: cover;
+            height: auto;
             display: block;
         }
 
-        /* Blok se zdrojovým kódem — tmavý v dark režimu, světle modro-břidlicový v light režimu */
-        .code-container {
+        /* Rámeček pro video */
+        .media-frame {
+            width: 100%;
+            min-height: 280px;
+            max-height: 540px;
+            background: #0d0906;
             border: 1px solid var(--p01-line);
-            background: #0a0705;
+            border-radius: 6px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        body.light-theme .media-frame {
+            background: #dce6f1;
+        }
+
+        .media-frame video {
+            width: 100%;
+            height: auto;
+            max-height: 540px;
+            display: block;
+        }
+
+        .media-fallback {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 24px;
+            text-align: center;
+            color: var(--p01-orange);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+        }
+
+        .media-fallback span {
+            color: var(--p01-muted);
+            font-size: 0.72rem;
+        }
+
+        /* Blok se zdrojovým kódem Arduino C++ */
+        .code-panel {
+            border: 1px solid var(--p01-orange);
+            background: #0b0704;
             border-radius: 6px;
             overflow: hidden;
             margin-top: 14px;
         }
 
-        .code-toolbar {
+        body.light-theme .code-panel {
+            background: #111827;
+        }
+
+        .code-panel-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             padding: 10px 16px;
-            background: rgba(255, 121, 0, 0.1);
-            border-bottom: 1px solid var(--p01-line);
+            border-bottom: 1px solid rgba(255, 121, 0, 0.25);
+            background: rgba(255, 121, 0, 0.08);
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.78rem;
-            color: var(--p01-muted);
+            font-size: 0.74rem;
+            color: var(--p01-orange);
         }
 
         .copy-code-btn {
-            padding: 6px 12px;
-            background: transparent;
+            padding: 5px 11px;
             border: 1px solid var(--p01-orange);
+            background: transparent;
             color: var(--p01-orange);
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             font-weight: 700;
             cursor: pointer;
             transition: background-color 0.15s ease, color 0.15s ease;
@@ -108,92 +215,69 @@
 
         .copy-code-btn:hover {
             background: var(--p01-orange);
-            color: var(--bg);
+            color: #0b0704;
         }
 
-        .code-container pre {
+        .code-panel pre {
             margin: 0;
             padding: 18px 20px;
             overflow-x: auto;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.85rem;
-            line-height: 1.65;
-            color: #eeece8;
+            font-size: 0.78rem;
+            line-height: 1.7;
+            color: #f3f4f6;
         }
 
-        .code-comment {
-            color: #7f7367;
-        }
+        .code-comment { color: #9ca3af; }
+        .code-keyword { color: #ff8c38; font-weight: 600; }
+        .code-func { color: #60a5fa; }
+        .code-num { color: #34d399; }
+        .code-str { color: #fbbf24; }
 
-        .code-keyword {
-            color: var(--p01-orange);
-            font-weight: 600;
-        }
-
-        .code-num {
-            color: #5bc0eb;
-        }
-
-        .code-string {
-            color: #a3be8c;
-        }
-
-        /* Přizpůsobení kódu pro světlý režim (bez ostré bílé) */
-        body.light-theme .code-container {
-            background: #e4ecf4;
-        }
-
-        body.light-theme .code-toolbar {
-            background: rgba(0, 102, 204, 0.12);
-        }
-
-        body.light-theme .code-container pre {
-            color: #1e293b;
-        }
-
-        body.light-theme .code-comment {
-            color: #64748b;
-        }
-
-        body.light-theme .code-num {
-            color: #0284c7;
-        }
-
-        body.light-theme .code-string {
-            color: #15803d;
-        }
-
-        /* Přehled prahů LED diod */
-        .led-scale {
+        /* Vysvětlení funkcí v kódu */
+        .code-explain-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
-            margin-top: 16px;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-top: 18px;
         }
 
-        .led-step {
-            padding: 14px 16px;
+        .explain-card {
+            padding: 18px 20px;
             border: 1px solid var(--p01-line);
             background: var(--p01-panel);
         }
 
-        .led-step strong {
-            display: block;
-            color: var(--p01-orange);
+        .explain-card h3 {
+            color: var(--p01-text);
             font-family: Orbitron, sans-serif;
-            font-size: 0.85rem;
-            margin-bottom: 4px;
+            font-size: 0.88rem;
+            margin: 6px 0 8px;
         }
 
-        .led-step span {
+        .explain-card p {
             color: var(--p01-muted);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.78rem;
+            font-size: 0.79rem;
+            line-height: 1.75;
+            margin: 0;
         }
 
-        @media (max-width: 768px) {
-            .led-scale {
-                grid-template-columns: 1fr 1fr;
+        .explain-card code {
+            color: var(--p01-orange);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem;
+        }
+
+        @media (max-width: 900px) {
+            .header-illustration {
+                flex: 0 0 auto !important;
+                width: 100%;
+                max-width: 260px;
+            }
+
+            .tech-note-grid,
+            .code-explain-grid {
+                grid-template-columns: 1fr;
             }
         }
     </style>
@@ -213,10 +297,9 @@
 
             <div class="project-heading">
                 <div class="project-heading-copy">
-                    <div class="project-kicker"><span>P03 </span>/ MIKROKONTROLÉR</div>
-                    <h1>MIKROKONTROLÉR<br><em>ŘÍZENÍ POHONU &amp; LED</em></h1>
-                    <p>Varianta I — Plynulá regulace rychlosti otáčení krokového motoru pomocí potenciometru na
-                        platformě Arduino UNO s vizuální indikací otáček čtyřmi LED diodami.</p>
+                    <div class="project-kicker"><span>P03 </span>/ ELEKTRO &amp; MIKROKONTROLÉR</div>
+                    <h1>MIKROKONTROLÉR<br><em>MOTOR &amp; LED</em></h1>
+                    <p>Zapojení a naprogramování Arduina Uno pro řízení krokového motoru přes budič A4988 a potenciometr se stavovou indikací výkonu na 4 LED diodách.</p>
                 </div>
                 <div class="header-illustration">
                     <img src="obrázky/arduino.svg" alt="Mikrokontrolér ilustrace">
@@ -235,230 +318,320 @@
             </div>
         </header>
 
-        <section class="intro-grid">
+        <!-- 01: CÍL ÚLOHY -->
+        <section class="content-section">
             <div class="intro-text">
-                <div class="section-label"><span>01</span> / ZADÁNÍ A PRINCIP ŘEŠENÍ</div>
-                <h2>Varianta I – Ovládání motoru a indikace rychlosti</h2>
-                <p>Cílem úlohy bylo navrhnout a zapojit elektrický obvod s mikrokontrolérem pro řízení krokového motoru
-                    a doplnit jej o vizuální indikaci rychlosti pomocí čtyř LED diod.</p>
-                <p>Otáčení potenciometru mění analogové napětí na vstupu <code>A0</code>. Program tuto hodnotu převádí
-                    na délku prodlevy mezi krokovými pulzy (<code>1500 µs</code> až <code>1000 µs</code>) a podle
-                    aktuální úrovně postupně rozsvěcí jednotlivé stavové LED diody. Při stažení potenciometru pod
-                    hodnotu 10 se motor i indikace zcela zastaví.</p>
-            </div>
-            <div class="parameters">
-                <div class="section-label"><span>HARDWARE</span> / SEZNAM KOMPONENT</div>
-                <dl>
-                    <div>
-                        <dt>Mikrokontrolér</dt>
-                        <dd>Arduino UNO R3</dd>
-                    </div>
-                    <div>
-                        <dt>Pohon</dt>
-                        <dd>Bipolární krokový motor</dd>
-                    </div>
-                    <div>
-                        <dt>Budič motoru</dt>
-                        <dd>H-můstkový driver L293D</dd>
-                    </div>
-                    <div>
-                        <dt>Ovládací prvek</dt>
-                        <dd>Rotační potenciometr (pin A0)</dd>
-                    </div>
-                    <div>
-                        <dt>Indikace stavu</dt>
-                        <dd>4× LED (červená, žlutá, zelená, modrá)</dd>
-                    </div>
-                    <div>
-                        <dt>Ochrana LED</dt>
-                        <dd>4× ochranný rezistor</dd>
-                    </div>
-                    <div>
-                        <dt>Napájení motoru</dt>
-                        <dd>Externí zdroj + nepájivé pole</dd>
-                    </div>
-                </dl>
+                <div class="section-label"><span>01</span> / ZADÁNÍ A FUNKCE OBVODU</div>
+                <h2>Zadání a funkce obvodu</h2>
+                <p>Cílem úlohy bylo navrhnout obvod na nepájivém poli a naprogramovat mikrokontrolér
+                    <strong>Arduino Uno</strong> tak, aby na základě analogového signálu z otočného potenciometru
+                    plynule řídil rychlost otáčení krokového motoru přes výkonový budič <strong>A4988</strong>, včetně
+                    úplného zastavení motoru v krajní nulové poloze.</p>
+                <p>Součástí řešení je také <strong>vizuální indikace pomocí 4 LED diod</strong> s ochrannými rezistory,
+                    které postupně signalizují nastavenou úroveň výkonu podle prahových hodnot potenciometru, a
+                    <strong>pravidelný výpis aktuálních dat přes USB do počítače</strong> (poloha potenciometru,
+                    prodleva mezi kroky a počet rozsvícených LED).</p>
             </div>
         </section>
 
-        <section class="content-section" id="schema">
+        <!-- 02: POUŽITÉ KOMPONENTY A ZAPOJENÍ -->
+        <section class="content-section" id="komponenty">
             <div class="section-title-row">
                 <div>
-                    <div class="section-label"><span>02</span> / ELEKTRICKÉ ZAPOJENÍ</div>
-                    <h2>Schéma zapojení a rozložení pinů</h2>
+                    <div class="section-label"><span>02</span> / HARDWARE A PINOUT OBVODU</div>
+                    <h2>Komponenty a zapojení pinů</h2>
                 </div>
             </div>
-            <p class="section-lead-full">Obvod je rozdělen na logickou část napájenou z Arduina (5 V pro potenciometr a
-                LED diody) a silovou větev pro krokový motor řízenou přes integrovaný obvod L293D.</p>
+            <p class="section-lead-full">Obvod je rozdělen na řídicí logickou větev (<strong>5 V</strong> z Arduina pro
+                potenciometr, LED diody a logiku budiče) a silovou napájecí větev (<strong>12 V</strong> ze zdroje pro
+                samotné vinutí krokového motoru) se společnou zemí <code>GND</code>.</p>
 
-            <div class="schema-viewer">
-                <img src="obrázky/schema.png"
-                    alt="Schéma zapojení Arduina UNO, driveru L293D, krokového motoru, potenciometru a 4 LED diod">
-            </div>
-
-            <div class="table-scroll" style="margin-top: 20px;">
+            <div class="table-scroll">
                 <table>
                     <thead>
                         <tr>
                             <th>Komponenta</th>
-                            <th>Pin Arduino</th>
-                            <th>Typ signálu</th>
-                            <th>Funkce v zapojení</th>
+                            <th>Typ / Specifikace</th>
+                            <th>Zapojení a funkce v obvodu</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
-                            <td>Potenciometr (středový vývod)</td>
-                            <td><code>A0</code></td>
-                            <td>Analogový vstup</td>
-                            <td>Snímání polohy jezdce (rozsah 0–1023) pro řízení rychlosti.</td>
+                            <td>Mikrokontrolér</td>
+                            <td>Arduino Uno (ATmega328P)</td>
+                            <td>Napájeno přes USB; čte vstup z potenciometru, řídí budič i LED diody a každou sekundu odesílá data přes USB do počítače.</td>
                         </tr>
                         <tr>
-                            <td>Driver L293D (STEP)</td>
-                            <td><code>D3</code> (PWM~)</td>
-                            <td>Digitální výstup</td>
-                            <td>Generování krokovacích pulzů pro posun rotoru motoru.</td>
+                            <td>Budič motoru</td>
+                            <td>Driver A4988 + chladič</td>
+                            <td>Logika na 5 V (<code>VDD</code>), piny <code>STEP</code> (pin 3) a <code>DIR</code> (pin 4); propojeny piny <code>SLEEP</code> a <code>RESET</code>.</td>
                         </tr>
                         <tr>
-                            <td>Driver L293D (DIR)</td>
-                            <td><code>D4</code></td>
-                            <td>Digitální výstup</td>
-                            <td>Určení směru otáčení krokového motoru (<code>HIGH</code>).</td>
+                            <td>Akční člen</td>
+                            <td>Krokový motor NEMA 17</td>
+                            <td>Bipolární motor (200 kroků / otáčku) připojený 4 vodiči na výstupy cívek <code>1A, 1B, 2A, 2B</code>.</td>
                         </tr>
                         <tr>
-                            <td>Indikační LED 1 – 4</td>
-                            <td><code>D8, D7, D6, D5</code></td>
-                            <td>Digitální výstupy</td>
-                            <td>Spínání LED proti +5 V (aktivní v úrovni <code>LOW</code>) podle rychlosti.</td>
+                            <td>Ovládací prvek</td>
+                            <td>Potenciometr 10 kΩ</td>
+                            <td>Krajní vývody na <code>5V</code> a <code>GND</code>, střední jezdec připojen na analogový vstup <code>A0</code>.</td>
+                        </tr>
+                        <tr>
+                            <td>Indikace</td>
+                            <td>4× LED dioda + 4× rezistor 220 Ω</td>
+                            <td>Zapojeny s aktivní <code>LOW</code> logikou na digitální piny <code>8, 7, 6, 5</code> (společná anoda na <code>5V</code> přes rezistory).</td>
+                        </tr>
+                        <tr>
+                            <td>Ochrana napájení</td>
+                            <td>Elektrolytický kondenzátor 100 µF</td>
+                            <td>Připojen paralelně na silové napájení motoru (<code>VMOT</code> a <code>GND</code>, zdroj 12 V).</td>
                         </tr>
                     </tbody>
                 </table>
             </div>
 
-            <div class="led-scale">
-                <div class="led-step">
-                    <strong>1. LED (PIN 8)</strong>
-                    <span>Hodnota A0 ≥ 10</span>
-                </div>
-                <div class="led-step">
-                    <strong>2. LED (PIN 7)</strong>
-                    <span>Hodnota A0 ≥ 250</span>
-                </div>
-                <div class="led-step">
-                    <strong>3. LED (PIN 6)</strong>
-                    <span>Hodnota A0 ≥ 500</span>
-                </div>
-                <div class="led-step">
-                    <strong>4. LED (PIN 5)</strong>
-                    <span>Hodnota A0 ≥ 800</span>
-                </div>
+            <div class="tech-note-grid">
+                <article class="tech-note-card">
+                    <div class="section-label"><span>OCHRANA OBVODU</span></div>
+                    <h3>Kondenzátor 100 µF</h3>
+                    <p>Krokový motor při rychlém spínání cívek vytváří proudové rázy a napěťové špičky. Elektrolytický
+                        kondenzátor na větvi <code>VMOT</code>–<code>GND</code> tyto výkyvy vyhlazuje a chrání čip
+                        budiče A4988 i Arduino před poškozením nebo restartováním.</p>
+                </article>
+
+                <article class="tech-note-card">
+                    <div class="section-label"><span>KONFIGURACE DRIVERU A4988</span></div>
+                    <h3>Driver A4988 a chlazení</h3>
+                    <p>Aby budič A4988 zůstal aktivní, jsou propojeny jeho piny <code>SLEEP</code> a
+                        <code>RESET</code>. U čtyřžilového kabelu motoru bylo nutné ověřit spárování cívek a nalepit na
+                        čip hliníkový chladič pro odvod tepla.</p>
+                </article>
+
+                <article class="tech-note-card">
+                    <div class="section-label"><span>AKTIVNÍ LOW LOGIKA</span></div>
+                    <h3>Aktivní LOW logika LED</h3>
+                    <p>Indikační LED na pinech <code>8, 7, 6, 5</code> jsou spínány proti zemi (<code>LOW</code> =
+                        rozsvíceno, <code>HIGH</code> = zhasnuto). Mikrokontrolér tak pinem proud nezdrojuje, ale
+                        uzavírá obvod na <code>GND</code>.</p>
+                </article>
             </div>
+
+            <article class="schema-card">
+                <div class="section-label"><span>SCHÉMA OBVODU</span></div>
+                <h3>Návrh obvodu na kontaktním poli</h3>
+                <p>Přehled propojení Arduina Uno, potenciometru na vstupu <code>A0</code>, budiče A4988 na pinech
+                    <code>3</code> (<code>STEP</code>) a <code>4</code> (<code>DIR</code>) a čtyř indikačních LED diod
+                    na pinech <code>8, 7, 6, 5</code>.</p>
+                <div class="schema-frame">
+                    <img src="obrázky/schema.png" alt="Schéma zapojení Arduino Uno, A4988, krokového motoru a LED diod"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="media-fallback">
+                        <strong>SCHÉMA OBVODU (obrázky/schema.png)</strong>
+                        <span>Vlož obrázek schématu do složky obrázky/</span>
+                    </div>
+                </div>
+            </article>
         </section>
 
-        <section class="content-section" id="video">
+        <!-- 03: ZDROJOVÝ KÓD A LOGIKA PROGRAMU -->
+        <section class="content-section" id="program">
             <div class="section-title-row">
                 <div>
-                    <div class="section-label"><span>03</span> / FUNKČNÍ OVĚŘENÍ</div>
-                    <h2>Videodokumentace zapojení</h2>
+                    <div class="section-label"><span>03</span> / PROGRAM (ARDUINO C++)</div>
+                    <h2>Program a princip fungování</h2>
                 </div>
             </div>
-            <p class="section-lead-full">Ukázka chování obvodu při plynulém otáčení potenciometrem — změna frekvence
-                kroků motoru a postupné rozsvěcení stavových LED diod.</p>
+            <p class="section-lead-full">Program čte analogovou hodnotu z potenciometru (<code>0–1023</code>), hlídá
+                spodní práh pro bezpečné zastavení motoru, přepočítává hodnotu na prodlevu mezi kroky, ovládá 4 LED
+                diody a každou sekundu odesílá stav přes USB do počítače bez blokování chodu motoru.</p>
 
-            <div class="video-wrapper">
-                <video controls muted playsinline preload="auto">
-                    <source src="obrázky/arduino.mp4#t=0.1" type="video/mp4">
-                    Váš prohlížeč nepodporuje přehrávání HTML5 videa.
-                </video>
-            </div>
-        </section>
-
-        <section class="content-section" id="kod">
-            <div class="section-title-row">
-                <div>
-                    <div class="section-label"><span>04</span> / FIRMWARE ARDUINO</div>
-                    <h2>Zdrojový kód programu (.ino)</h2>
+            <div class="code-panel">
+                <div class="code-panel-header">
+                    <span>krokovy_motor_led.ino // ARDUINO C++</span>
+                    <button type="button" class="copy-code-btn" id="copy-arduino-code">KOPÍROVAT KÓD</button>
                 </div>
-            </div>
-            <p class="section-lead-full">Program využívá funkci <code>map()</code> pro přepočet analogové hodnoty na
-                mikrosekundovou prodlevu mezi kroky a neblokující časování pomocí <code>millis()</code> pro pravidelný
-                výpis telemetrie do sériové linky každou sekundu.</p>
+                <pre><code id="arduino-code-block"><span class="code-comment">// Definice pinů pro řízení krokového motoru</span>
+<span class="code-keyword">const int</span> pinStep = <span class="code-num">3</span>;  <span class="code-comment">// Pin STEP – vysílá impulzy pro krokování motoru</span>
+<span class="code-keyword">const int</span> pinDir  = <span class="code-num">4</span>;  <span class="code-comment">// Pin DIR – určuje směr otáčení motoru</span>
+<span class="code-keyword">const int</span> pinPot  = A0; <span class="code-comment">// Analogový vstup pro připojení potenciometru</span>
 
-            <div class="code-container">
-                <div class="code-toolbar">
-                    <span>sketch_krokovy_motor.ino // C++ (Arduino)</span>
-                    <button type="button" class="copy-code-btn" id="copy-ino-btn">KOPÍROVAT KÓD</button>
-                </div>
-                <pre><code id="arduino-code"><span class="code-keyword">const int</span> pinStep = <span class="code-num">3</span>;
-<span class="code-keyword">const int</span> pinDir  = <span class="code-num">4</span>;
-<span class="code-keyword">const int</span> pinPot  = A0;
-
+<span class="code-comment">// Pole obsahující čísla pinů, ke kterým jsou připojeny LED diody</span>
 <span class="code-keyword">const int</span> ledky[] = {<span class="code-num">8</span>, <span class="code-num">7</span>, <span class="code-num">6</span>, <span class="code-num">5</span>};
+
+<span class="code-comment">// Počet LED diod v poli</span>
 <span class="code-keyword">const int</span> pocetLED = <span class="code-num">4</span>;
 
+<span class="code-comment">// Proměnná pro uložení času posledního výpisu na sériový monitor</span>
 <span class="code-keyword">unsigned long</span> posledniVypis = <span class="code-num">0</span>;
 
-<span class="code-keyword">void</span> setup() {
-  pinMode(pinStep, OUTPUT);
-  pinMode(pinDir, OUTPUT);
-  pinMode(pinPot, INPUT);
 
+<span class="code-comment">// Funkce setup se provede pouze jednou po zapnutí nebo resetování Arduina</span>
+<span class="code-keyword">void</span> <span class="code-func">setup</span>() {
+
+  <span class="code-comment">// Nastavení pinů pro řízení motoru jako výstupních</span>
+  <span class="code-func">pinMode</span>(pinStep, OUTPUT);
+  <span class="code-func">pinMode</span>(pinDir, OUTPUT);
+
+  <span class="code-comment">// Nastavení pinu potenciometru jako vstupního</span>
+  <span class="code-func">pinMode</span>(pinPot, INPUT);
+
+  <span class="code-comment">// Cyklus pro nastavení všech LED pinů jako výstupních</span>
   <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-num">0</span>; i &lt; pocetLED; i++) {
-    pinMode(ledky[i], OUTPUT);
-    digitalWrite(ledky[i], HIGH); <span class="code-comment">// Všechny LED zhasnuté (zapojení proti +5V)</span>
+    <span class="code-func">pinMode</span>(ledky[i], OUTPUT);
+
+    <span class="code-comment">// Nastavení HIGH zhasne LED (při zapojení s aktivní LOW logikou)</span>
+    <span class="code-func">digitalWrite</span>(ledky[i], HIGH);
   }
 
-  digitalWrite(pinDir, HIGH);
-  Serial.begin(<span class="code-num">9600</span>);
+  <span class="code-comment">// Nastavení směru otáčení krokového motoru</span>
+  <span class="code-func">digitalWrite</span>(pinDir, HIGH);
+
+  <span class="code-comment">// Zahájení sériové komunikace rychlostí 9600 baudů</span>
+  Serial.<span class="code-func">begin</span>(<span class="code-num">9600</span>);
 }
 
-<span class="code-keyword">void</span> loop() {
-  <span class="code-keyword">int</span> hodnota = analogRead(pinPot);
+
+<span class="code-comment">// Funkce loop se neustále opakuje po celou dobu běhu programu</span>
+<span class="code-keyword">void</span> <span class="code-func">loop</span>() {
+
+  <span class="code-comment">// Načtení aktuální analogové hodnoty z potenciometru (0–1023)</span>
+  <span class="code-keyword">int</span> hodnota = <span class="code-func">analogRead</span>(pinPot);
+
+  <span class="code-comment">// Proměnná určující počet rozsvícených LED diod</span>
   <span class="code-keyword">int</span> svitiLed = <span class="code-num">0</span>;
+
+  <span class="code-comment">// Výchozí prodleva mezi impulzy motoru v mikrosekundách</span>
   <span class="code-keyword">int</span> prodleva = <span class="code-num">1500</span>;
 
+
+  <span class="code-comment">// Pokud je hodnota potenciometru menší než 10, motor se zastaví</span>
   <span class="code-keyword">if</span> (hodnota &lt; <span class="code-num">10</span>) {
-    digitalWrite(pinStep, LOW);
+
+    <span class="code-comment">// Nastavení STEP na LOW – nevytváří se další krokovací impulz</span>
+    <span class="code-func">digitalWrite</span>(pinStep, LOW);
+
   } <span class="code-keyword">else</span> {
-    <span class="code-keyword">int</span> omezenaHodnota = constrain(hodnota, <span class="code-num">10</span>, <span class="code-num">1000</span>);
-    prodleva = map(omezenaHodnota, <span class="code-num">10</span>, <span class="code-num">800</span>, <span class="code-num">1500</span>, <span class="code-num">1000</span>);
 
-    digitalWrite(pinStep, HIGH);
-    delayMicroseconds(prodleva);
-    digitalWrite(pinStep, LOW);
-    delayMicroseconds(prodleva);
+    <span class="code-comment">// Omezení hodnoty potenciometru do rozsahu 10 až 1000</span>
+    <span class="code-keyword">int</span> omezenaHodnota = <span class="code-func">constrain</span>(hodnota, <span class="code-num">10</span>, <span class="code-num">1000</span>);
 
-    <span class="code-keyword">if</span> (hodnota &gt;= <span class="code-num">10</span>)  svitiLed = <span class="code-num">1</span>;
-    <span class="code-keyword">if</span> (hodnota &gt;= <span class="code-num">250</span>) svitiLed = <span class="code-num">2</span>;
-    <span class="code-keyword">if</span> (hodnota &gt;= <span class="code-num">500</span>) svitiLed = <span class="code-num">3</span>;
-    <span class="code-keyword">if</span> (hodnota &gt;= <span class="code-num">800</span>) svitiLed = <span class="code-num">4</span>;
+    <span class="code-comment">// Převod hodnoty potenciometru na délku prodlevy</span>
+    <span class="code-comment">// Vyšší hodnota potenciometru znamená kratší prodlevu</span>
+    prodleva = <span class="code-func">map</span>(omezenaHodnota, <span class="code-num">10</span>, <span class="code-num">800</span>, <span class="code-num">1500</span>, <span class="code-num">1000</span>);
+
+    <span class="code-comment">// Vytvoření impulzu pro krokový motor</span>
+    <span class="code-func">digitalWrite</span>(pinStep, HIGH);       <span class="code-comment">// Začátek impulzu</span>
+    <span class="code-func">delayMicroseconds</span>(prodleva);       <span class="code-comment">// Čekání v mikrosekundách</span>
+    <span class="code-func">digitalWrite</span>(pinStep, LOW);        <span class="code-comment">// Konec impulzu</span>
+    <span class="code-func">delayMicroseconds</span>(prodleva);       <span class="code-comment">// Prodleva před dalším impulzem</span>
+
+    <span class="code-comment">// Určení počtu rozsvícených LED podle hodnoty potenciometru</span>
+    <span class="code-keyword">if</span> (hodnota &gt;= <span class="code-num">10</span>)  svitiLed = <span class="code-num">1</span>; <span class="code-comment">// Rozsvítí se 1 LED</span>
+    <span class="code-keyword">if</span> (hodnota &gt;= <span class="code-num">250</span>) svitiLed = <span class="code-num">2</span>; <span class="code-comment">// Rozsvítí se 2 LED</span>
+    <span class="code-keyword">if</span> (hodnota &gt;= <span class="code-num">500</span>) svitiLed = <span class="code-num">3</span>; <span class="code-comment">// Rozsvítí se 3 LED</span>
+    <span class="code-keyword">if</span> (hodnota &gt;= <span class="code-num">800</span>) svitiLed = <span class="code-num">4</span>; <span class="code-comment">// Rozsvítí se 4 LED</span>
   }
 
+
+  <span class="code-comment">// Cyklus pro ovládání všech LED diod</span>
   <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-num">0</span>; i &lt; pocetLED; i++) {
-    digitalWrite(ledky[i], i &lt; svitiLed ? LOW : HIGH);
+
+    <span class="code-comment">// Pokud je index LED menší než počet LED, které mají svítit,</span>
+    <span class="code-comment">// nastaví se LOW a LED se rozsvítí.</span>
+    <span class="code-comment">// Ostatní LED dostanou HIGH a zhasnou.</span>
+    <span class="code-func">digitalWrite</span>(ledky[i], i &lt; svitiLed ? LOW : HIGH);
   }
 
-  <span class="code-keyword">if</span> (millis() - posledniVypis &gt;= <span class="code-num">1000</span>) {
-    posledniVypis = millis();
 
-    Serial.print(<span class="code-string">"Potenciometr: "</span>);
-    Serial.print(hodnota);
-    Serial.print(<span class="code-string">" | Prodleva: "</span>);
-    Serial.print(prodleva);
-    Serial.print(<span class="code-string">" us | LED: "</span>);
-    Serial.println(svitiLed);
+  <span class="code-comment">// Kontrola, zda od posledního výpisu uplynula alespoň 1 sekunda</span>
+  <span class="code-keyword">if</span> (<span class="code-func">millis</span>() - posledniVypis &gt;= <span class="code-num">1000</span>) {
+
+    <span class="code-comment">// Uložení aktuálního času jako času posledního výpisu</span>
+    posledniVypis = <span class="code-func">millis</span>();
+
+    <span class="code-comment">// Výpis hodnoty potenciometru na sériový monitor</span>
+    Serial.<span class="code-func">print</span>(<span class="code-str">"Potenciometr: "</span>);
+    Serial.<span class="code-func">print</span>(hodnota);
+
+    <span class="code-comment">// Výpis aktuální prodlevy mezi impulzy motoru</span>
+    Serial.<span class="code-func">print</span>(<span class="code-str">" | Prodleva: "</span>);
+    Serial.<span class="code-func">print</span>(prodleva);
+
+    <span class="code-comment">// Výpis jednotky prodlevy a počtu rozsvícených LED</span>
+    Serial.<span class="code-func">print</span>(<span class="code-str">" us | LED: "</span>);
+    Serial.<span class="code-func">println</span>(svitiLed);
   }
 }</code></pre>
             </div>
+
+            <div class="code-explain-grid">
+                <article class="explain-card">
+                    <div class="section-label"><span>NULOVÁ POLOHA</span></div>
+                    <h3>1. Podmínka <code>hodnota &lt; 10</code></h3>
+                    <p>Pokud je potenciometr otočen na minimum (hodnota pod <code>10</code>), program nevysílá žádné
+                        pulzy na pin <code>STEP</code> a všechny LED zůstanou zhasnuté. Tím se eliminuje cukání motoru
+                        způsobené drobným šumem analogového převodníku v nulové poloze.</p>
+                </article>
+
+                <article class="explain-card">
+                    <div class="section-label"><span>REGULACE RYCHLOSTI</span></div>
+                    <h3>2. Funkce <code>constrain()</code> a <code>map()</code></h3>
+                    <p>Hodnota je nejprve oříznuta funkcí <code>constrain(hodnota, 10, 1000)</code> a následně funkcí
+                        <code>map()</code> převedena na prodlevu mezi pulzy (<code>1500 µs</code> při pomalém chodu až
+                        <code>1000 µs</code> při vyšším výkonu). Čím kratší je prodleva, tím vyšší je frekvence kroků.</p>
+                </article>
+
+                <article class="explain-card">
+                    <div class="section-label"><span>INDIKACE VÝKONU</span></div>
+                    <h3>3. Pole pinů <code>ledky[]</code> a cyklus</h3>
+                    <p>Podle úrovně signálu (<code>10</code>, <code>250</code>, <code>500</code>, <code>800</code>) se
+                        určí počet svítících diod <code>svitiLed</code> (1 až 4). Cyklus <code>for</code> poté projde
+                        pole <code>ledky[] = {8, 7, 6, 5}</code> a zapíše <code>LOW</code> pro rozsvícení nebo
+                        <code>HIGH</code> pro zhasnutí.</p>
+                </article>
+
+                <article class="explain-card">
+                    <div class="section-label"><span>VÝPIS DAT PŘES USB</span></div>
+                    <h3>4. Výpis dat pomocí <code>millis()</code></h3>
+                    <p>Každou sekundu odešle Arduino přes USB kabel do počítače přehled aktuálních hodnot (polohu
+                        potenciometru, délku prodlevy v mikrosekundách a počet svítících LED). Díky použití
+                        <code>millis()</code> místo <code>delay()</code> se program nezastaví a motor běží plynule dál.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- 04: VIDEO UKÁZKA REALIZACE -->
+        <section class="content-section" id="realizace">
+            <div class="section-title-row">
+                <div>
+                    <div class="section-label"><span>04</span> / PRAKTICKÝ TEST</div>
+                    <h2>Video zapojení obvodu</h2>
+                </div>
+            </div>
+
+            <article class="schema-card" style="margin-top: 0;">
+                <div class="section-label"><span>VIDEO ZÁZNAM // KONTAKTNÍ POLE</span></div>
+                <h3>Chod motoru a LED indikace</h3>
+                <p>Záznam reálného zapojení s Arduinem Uno, driverem A4988, potenciometrem a čtveřicí indikačních LED
+                    diod — při otočení potenciometrem se motor rozběhne, plynule mění rychlost a postupně se
+                    rozsvěcují jednotlivé LED diody.</p>
+                <div class="media-frame">
+                    <video controls muted preload="metadata">
+                        <source src="obrázky/arduino.mp4" type="video/mp4">
+                        Váš prohlížeč nepodporuje přehrávání videa.
+                    </video>
+                </div>
+            </article>
         </section>
 
         <footer class="page-footer">
-            <a href="project02.html">← PŘEDCHOZÍ PROJEKT (P02)</a>
+            <a href="projekt2.html">← PŘEDCHOZÍ PROJEKT (P02)</a>
             <span>ZPC PORTFOLIO / PROJEKT P03</span>
-            <a href="projectk04.html">DALŠÍ PROJEKT (P04) →</a>
+            <a href="projekt4.html">DALŠÍ PROJEKT (P04) →</a>
         </footer>
     </main>
 
+    <!-- BOČNÍ SYSTEM DRAWER (TŘI TEČKY) -->
     <div class="drawer-backdrop" id="drawer-backdrop"></div>
     <aside class="system-drawer" id="system-drawer" aria-label="Systémové ovládání">
         <div class="drawer-header">
@@ -488,7 +661,6 @@
 
             <div class="drawer-section">
                 <div class="section-label">03 // SYSTEM_SETTINGS</div>
-
                 <div class="setting-row">
                     <span class="setting-title">UI_THEME</span>
                     <div class="toggle-group" id="theme-toggle" role="group" aria-label="Přepínač tématu">
@@ -506,17 +678,15 @@
 
     <script src="script.js"></script>
     <script>
-        const copyBtn = document.getElementById('copy-ino-btn');
-        const codeEl = document.getElementById('arduino-code');
+        const copyBtn = document.getElementById('copy-arduino-code');
+        const codeBlock = document.getElementById('arduino-code-block');
 
         copyBtn?.addEventListener('click', async () => {
             try {
-                await navigator.clipboard.writeText(codeEl.textContent);
+                await navigator.clipboard.writeText(codeBlock.textContent);
                 copyBtn.textContent = 'ZKOPÍROVÁNO ✓';
-                setTimeout(() => {
-                    copyBtn.textContent = 'KOPÍROVAT KÓD';
-                }, 2000);
-            } catch (err) {
+                setTimeout(() => { copyBtn.textContent = 'KOPÍROVAT KÓD'; }, 1800);
+            } catch (e) {
                 copyBtn.textContent = 'CHYBA KOPÍROVÁNÍ';
             }
         });
